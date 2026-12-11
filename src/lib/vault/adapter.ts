@@ -93,8 +93,8 @@ const READ_ONLY_FOLDERS = ['.obsidian/', '.git/', '.trash/'];
 /**
  * Everything `assertSafePath` checks, plus: no writing into Obsidian's or git's own state.
  *
- * Reading `.obsidian/daily-notes.json` is how lull discovers where daily notes live and which
- * template they use, so reads there are allowed and deliberate. Writing there is never ours to do —
+ * Reading Templater's settings in `.obsidian/` is how lull finds each project type's template, so
+ * reads there are allowed and deliberate. Writing there is never ours to do —
  * the vault's AGENTS.md is explicit that `.obsidian/` is off limits unless asked.
  */
 export function assertWritablePath(path: string): void {
@@ -165,8 +165,8 @@ export async function editNote(
 /**
  * Create a note, refusing to overwrite one that already exists.
  *
- * Used for materialising a daily note from its template and for creating task notes, where
- * clobbering an existing note would be data loss.
+ * Used for creating task, project, goal and bucket notes, where clobbering an existing note would be
+ * data loss.
  */
 export async function createNote(
 	adapter: VaultAdapter,

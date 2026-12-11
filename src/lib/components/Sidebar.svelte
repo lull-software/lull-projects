@@ -5,7 +5,7 @@
 	import { bucketState } from '$lib/managers/BucketManager.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-	import { navPages, refreshVaultData } from '$lib/stores/commands.svelte';
+	import { NAV_PAGES, refreshVaultData } from '$lib/stores/commands.svelte';
 	import { activeTasks, inboxTasks, todayTasks, todayYMD } from '$lib/stores/taskFilters';
 	import { MOD_KEY, openPalette, toggleBucket, uiState } from '$lib/stores/ui.svelte';
 	import { isTauri } from '$lib/vault/adapter.tauri';
@@ -95,7 +95,7 @@
 	</button>
 
 	<div class="flex flex-col">
-		{#each navPages() as { label, path } (path)}
+		{#each NAV_PAGES as { label, path } (path)}
 			{@const active = isActive(path)}
 			<a
 				href={resolve(path)}

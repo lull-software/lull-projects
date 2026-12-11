@@ -39,8 +39,7 @@ export const uiState = $state({
 	activeProjectParent: null as Parent | null,
 	healthOpen: false,
 	settingsOpen: false,
-	pickerOpen: false,
-	habitsInstalled: false
+	pickerOpen: false
 });
 
 export function setViewMode(mode: ViewMode): void {

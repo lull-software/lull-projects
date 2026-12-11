@@ -1,7 +1,6 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { Pathname } from '$app/types';
-import { installedModules } from '$lib/apps/registry';
 import { auditManager } from '$lib/managers/AuditManager.svelte';
 import { bucketManager, bucketState } from '$lib/managers/BucketManager.svelte';
 import { goalManager } from '$lib/managers/GoalManager.svelte';
@@ -17,7 +16,6 @@ import {
 	type TaskPriority,
 	type TaskStatus
 } from '$lib/models/Task';
-import { pluginState } from '$lib/plugins/PluginManager.svelte';
 import { tomorrowYMD } from './dates';
 import type { KeyAction, PaletteScope } from './keyboard';
 import { todayYMD } from './taskFilters';
@@ -102,18 +100,8 @@ export const NAV_PAGES: readonly NavPage[] = [
 	{ label: 'Today', path: '/today', keys: ['G', 'T'] },
 	{ label: 'Tasks', path: '/tasks', keys: ['G', 'A'] },
 	{ label: 'Projects', path: '/projects', keys: ['G', 'P'] },
-	{ label: 'Goals', path: '/goals', keys: ['G', 'G'] },
-	{ label: 'Apps', path: '/apps', keys: [] }
+	{ label: 'Goals', path: '/goals', keys: ['G', 'G'] }
 ];
-
-export function navPages(): NavPage[] {
-	const apps = installedModules(pluginState.statuses).map((module): NavPage => ({
-		label: module.navLabel,
-		path: module.route as Pathname,
-		keys: []
-	}));
-	return [...NAV_PAGES.slice(0, -1), ...apps, ...NAV_PAGES.slice(-1)];
-}
 
 export type CommandGroup = 'Selected task' | 'Create' | 'Go to' | 'Workspace';
 
@@ -217,7 +205,7 @@ export function paletteCommands(): Command[] {
 			keys: ['C'],
 			run: () => openCreate(uiState.newTaskDoDate)
 		},
-		...navPages().map((page): Command => ({
+		...NAV_PAGES.map((page): Command => ({
 			id: `goto:${page.path}`,
 			group: 'Go to',
 			label: page.label,

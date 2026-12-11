@@ -463,28 +463,3 @@ export function removeFrontmatterKey(raw: string, key: string): string {
 	const nextYaml = [...lines.slice(0, span.startLine), ...lines.slice(span.endLine)].join('\n');
 	return note.raw.slice(0, note.yamlStart) + nextYaml + note.raw.slice(note.yamlEnd);
 }
-
-/**
- * Rename a property, keeping its value and its position in the block.
- *
- * Used when a habit is renamed: the key has to change across the template and every daily note.
- */
-export function renameFrontmatterKey(raw: string, from: string, to: string): string {
-	const note = parseNote(raw);
-	if (!note.hasFrontmatter) return raw;
-
-	const spans = scanKeySpans(note.yaml);
-	assertConsistent(note, spans);
-
-	const span = spans.find((s) => s.key === from);
-	if (!span) return raw;
-
-	const lines = splitLines(note.yaml);
-	// Only the key text on the key's own line changes; its value lines, and the line's own
-	// terminator, are left exactly as they were.
-	const keyLine = lines[span.startLine];
-	const colon = keyLine.indexOf(':');
-	lines[span.startLine] = to + keyLine.slice(colon);
-
-	return note.raw.slice(0, note.yamlStart) + lines.join('\n') + note.raw.slice(note.yamlEnd);
-}

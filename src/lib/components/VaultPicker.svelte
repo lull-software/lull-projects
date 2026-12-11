@@ -35,7 +35,7 @@
 				lull
 			</h1>
 			<p class="mt-6 max-w-[320px] text-[16px] text-[#9A9DA4]">
-				Your tasks, projects, and habits in plain markdown files.
+				Your tasks, projects, and goals in plain markdown files.
 			</p>
 
 			{#if vaultState.error}

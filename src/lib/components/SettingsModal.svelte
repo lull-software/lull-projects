@@ -195,7 +195,7 @@
 					<p class="text-[13.5px]">
 						Every task, project, goal, and bucket is a plain markdown note, and every edit changes
 						one frontmatter line. Other apps can share the folder by following docs/vault-spec.md in
-						the Lull repository. Apps on the Apps page follow docs/app-registry-spec.md.
+						the Lull repository.
 					</p>
 				</section>
 			</div>

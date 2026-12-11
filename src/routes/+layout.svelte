@@ -13,8 +13,6 @@
 	import WindowClose from '$lib/components/WindowClose.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-	import { habitsManager } from '$lib/plugins/HabitsManager.svelte';
-	import { pluginManager } from '$lib/plugins/PluginManager.svelte';
 	import { loadVaultData, refreshVaultData, runKeyAction } from '$lib/stores/commands.svelte';
 	import { IDLE, isTypingTarget, resolveKey, type KeyState } from '$lib/stores/keyboard';
 	import { openPalette, overlayOpen, uiState } from '$lib/stores/ui.svelte';
@@ -38,7 +36,6 @@
 		untrack(() => {
 			uiState.pickerOpen = false;
 			void loadVaultData();
-			void pluginManager.refresh();
 		});
 
 		adapter
@@ -53,7 +50,6 @@
 			disposed = true;
 			clearTimeout(timer);
 			unwatch?.();
-			habitsManager.stop();
 		};
 	});
 

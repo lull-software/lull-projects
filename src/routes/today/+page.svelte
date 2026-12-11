@@ -1,5 +1,4 @@
 <script lang="ts">
-	import HabitBar from '$lib/components/HabitBar.svelte';
 	import TaskList from '$lib/components/TaskList.svelte';
 	import TopBar from '$lib/components/TopBar.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
@@ -23,7 +22,6 @@
 		)}
 	>
 		<TopBar title="Today" subtitle={longDate(new Date())} viewToggle />
-		<HabitBar />
 		<TaskList
 			{tasks}
 			newTaskDoDate={today}

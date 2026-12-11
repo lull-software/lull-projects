@@ -1,7 +1,7 @@
 /**
  * Just enough Templater to materialise a note from a template.
  *
- * Templater only runs inside Obsidian, so when lull creates a daily note or a task note from a
+ * Templater only runs inside Obsidian, so when lull creates a task, project or goal note from a
  * template it has to expand the tags itself. The vault's templates use exactly one construct —
  * `<% tp.date.now("YYYY-MM-DD") %>` — plus the occasional `tp.file.title`, and this covers those.
  *
