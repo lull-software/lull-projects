@@ -1,27 +1,3 @@
-/**
- * What a task, project or goal is connected to.
- *
- *     A Project sits in one Bucket.
- *     A Goal    sits in one Bucket.
- *     A Task    sits in one Bucket, and optionally in one Project inside that bucket.
- *
- * That is the vault's own shape, not lull-pm's. Every template writes `buckets:` — the Task and
- * Default templates write `buckets:` *and* `projects:` side by side — and `Tasks.base` files a task
- * whose `buckets:` is empty under "Personal", while "Org Tasks" finds a bucket's tasks with
- * `buckets.contains(this.asLink())`. A task that named only its project would vanish from its
- * bucket's dashboard and turn up under Personal. So a task in a project carries the project's
- * bucket too, and `setParent` writes both in the same edit.
- *
- * There is no "company" parent. A note becomes a place to put work by being tagged `#buckets` in
- * Obsidian — lull Software, Ferret Media and Personal alike — and that tag is all lull-pm reads.
- *
- * `org:` is not a bucket. lull-pm neither reads nor writes it; notes that still carry it keep it
- * exactly as they are.
- *
- * Keys hold a list of wikilinks, because that is what `.contains()` expects. lull-pm never writes
- * more than one entry.
- */
-
 import {
 	getStringList,
 	parseNote,
@@ -35,9 +11,6 @@ export type ParentKind = 'bucket' | 'project';
 
 /**
  * A note's one connection, as the UI shows it: the most specific thing it sits in.
- *
- * A project parent carries the bucket that project sits in, because connecting a task to a project
- * also has to place it in that project's bucket — see the module comment.
  */
 export type Parent =
 	{ kind: 'bucket'; name: string } | { kind: 'project'; name: string; bucket: string | null };

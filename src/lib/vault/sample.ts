@@ -1,14 +1,3 @@
-/**
- * A small stand-in vault, used when lull-pm runs in a plain browser tab with no filesystem to reach.
- *
- * It mirrors the shape of a real vault — Obsidian config, task/project templates, a `Buckets/`
- * folder of `#buckets`-tagged notes, and projects and tasks pointing at them
- * with `buckets:` — so `npm run dev`
- * exercises the same code paths the desktop build does. One task sits in each status, so every board
- * column and the Inbox page have something to show, and four notes deliberately do not fit the
- * structure, so the Overview page shows findings rather than only its empty state.
- */
-
 import { MemoryVaultAdapter } from './adapter.memory';
 
 const TASK_TEMPLATE = `---
@@ -262,7 +251,7 @@ summary: A community-governed virtual country concept.
 ---
 `,
 
-			'Notes/Goals/Ship lull-pm 1.0.md': `---
+			'Notes/Goals/Ship lull-projects 1.0.md': `---
 categories:
   - "[[Goals]]"
 status: In Progress
@@ -335,6 +324,6 @@ created: 2026-07-01
 
 			'Templates/Bases/Tasks.base': 'filters:\n  and:\n    - categories.contains(link("Tasks"))\n'
 		},
-		'Sample Vault'
+		'Sample Workspace'
 	);
 }

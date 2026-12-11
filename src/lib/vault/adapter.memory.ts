@@ -30,7 +30,7 @@ export class MemoryVaultAdapter implements VaultAdapter {
 	private listeners = new Set<(changes: VaultChange[]) => void>();
 	private clock = 1_000;
 
-	constructor(files: Record<string, string> = {}, name = 'Memory Vault') {
+	constructor(files: Record<string, string> = {}, name = 'Memory Workspace') {
 		this.name = name;
 		for (const [path, content] of Object.entries(files)) {
 			assertSafePath(path);
@@ -57,9 +57,17 @@ export class MemoryVaultAdapter implements VaultAdapter {
 		this.emit([{ kind: existed ? 'modified' : 'created', path }]);
 	}
 
+	hasDirectory(folder: string): boolean {
+		const prefix = `${folder.replace(/\/$/, '')}/`;
+		for (const key of this.files.keys()) {
+			if (key.startsWith(prefix)) return true;
+		}
+		return false;
+	}
+
 	async exists(path: string): Promise<boolean> {
 		assertSafePath(path);
-		return this.files.has(path);
+		return this.files.has(path) || this.hasDirectory(path);
 	}
 
 	async stat(path: string) {

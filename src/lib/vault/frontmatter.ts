@@ -426,11 +426,6 @@ function insertAtEnd(lines: string[], entry: string[]): string[] {
 /**
  * Set a single-valued property, keeping whichever YAML shape the note already uses.
  *
- * `setFrontmatterValue(raw, 'status', 'Done')` on a project whose status is a list would rewrite
- * `status:\n  - Idea` as `status: Done`, converting the shape. That is exactly the "tidying" this
- * module exists to refuse: `Projects.base` filters with `status.contains(...)`, and the note's own
- * shape is not lull-pm's to normalise. So a list stays a list of one, and a scalar stays a scalar.
- *
  * Clearing to `null` writes the empty `key:` form, which reads the same either way.
  */
 export function setScalarValue(raw: string, key: string, value: string | null): string {
@@ -462,29 +457,4 @@ export function removeFrontmatterKey(raw: string, key: string): string {
 	const lines = splitLines(note.yaml);
 	const nextYaml = [...lines.slice(0, span.startLine), ...lines.slice(span.endLine)].join('\n');
 	return note.raw.slice(0, note.yamlStart) + nextYaml + note.raw.slice(note.yamlEnd);
-}
-
-/**
- * Rename a property, keeping its value and its position in the block.
- *
- * Used when a habit is renamed: the key has to change across the template and every daily note.
- */
-export function renameFrontmatterKey(raw: string, from: string, to: string): string {
-	const note = parseNote(raw);
-	if (!note.hasFrontmatter) return raw;
-
-	const spans = scanKeySpans(note.yaml);
-	assertConsistent(note, spans);
-
-	const span = spans.find((s) => s.key === from);
-	if (!span) return raw;
-
-	const lines = splitLines(note.yaml);
-	// Only the key text on the key's own line changes; its value lines, and the line's own
-	// terminator, are left exactly as they were.
-	const keyLine = lines[span.startLine];
-	const colon = keyLine.indexOf(':');
-	lines[span.startLine] = to + keyLine.slice(colon);
-
-	return note.raw.slice(0, note.yamlStart) + lines.join('\n') + note.raw.slice(note.yamlEnd);
 }

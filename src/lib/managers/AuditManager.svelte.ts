@@ -7,7 +7,7 @@
 
 import { auditVault, countByKind, type Finding } from '$lib/vault/audit';
 import { indexVault } from '$lib/vault/notes';
-import { readLullConfig, type LullPmConfig } from '$lib/vault/settings';
+import { readLullConfig, type LullProjectsConfig } from '$lib/vault/settings';
 import { vaultState } from './VaultManager.svelte';
 
 export const auditState = $state({
@@ -29,7 +29,7 @@ export const auditState = $state({
  * The folders that hold a *type* of note. The inbox is not one: a note in `_Inbox Notes/` has not
  * been decided yet, and having no category there is the point of the folder.
  */
-function typedFolders(config: LullPmConfig): string[] {
+function typedFolders(config: LullProjectsConfig): string[] {
 	const { inbox, ...typed } = config.folders;
 	void inbox;
 	return Object.values(typed);

@@ -1,9 +1,9 @@
 {
-	"name": "lull-pm",
+	"name": "lull-projects",
 	"private": true,
 	"version": "0.1.0",
 	"type": "module",
-	"description": "lull's project management surface: Tasks, Projects and Buckets, backed by an Obsidian vault instead of a database.",
+	"description": "Lull Projects: tasks, projects, goals and buckets as markdown notes in a Lull workspace.",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -17,28 +17,19 @@
 		"test": "npm run test:unit -- --run",
 		"tauri": "tauri",
 		"tauri:dev": "tauri dev",
-		"tauri:build": "tauri build",
-		"android:dev": "tauri android dev",
-		"android:build": "tauri android build --apk",
-		"ios:dev": "tauri ios dev",
-		"ios:build": "tauri ios build",
-		"deploy": "vite build && wrangler deploy"
+		"tauri:build": "tauri build"
 	},
 	"dependencies": {
 		"@tauri-apps/api": "^2.9.0",
 		"@tauri-apps/plugin-dialog": "^2.4.0",
 		"@tauri-apps/plugin-fs": "^2.4.4",
 		"@tauri-apps/plugin-opener": "^2.5.0",
-		"svelte-dnd-action": "^0.9.79",
 		"yaml": "^2.8.1"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
-		"@fontsource-variable/instrument-sans": "^5.2.8",
-		"@iconify-json/lucide": "^1.2.51",
-		"@iconify/tailwind4": "^1.0.6",
-		"@internationalized/date": "^3.12.1",
+		"@fontsource-variable/inter": "^5.2.5",
 		"@lucide/svelte": "^1.14.0",
 		"@sveltejs/adapter-static": "^3.0.8",
 		"@sveltejs/kit": "^2.16.0",
@@ -47,8 +38,7 @@
 		"@tauri-apps/cli": "^2.9.0",
 		"@testing-library/jest-dom": "^6.6.3",
 		"@testing-library/svelte": "^5.2.4",
-		"@types/node": "^26.2.0",
-		"bits-ui": "^2.18.0",
+		"@types/node": "^22.0.0",
 		"clsx": "^2.1.1",
 		"eslint": "^9.18.0",
 		"eslint-config-prettier": "^10.0.1",
@@ -57,22 +47,13 @@
 		"jsdom": "^26.0.0",
 		"prettier": "^3.4.2",
 		"prettier-plugin-svelte": "^3.3.3",
-		"shadcn-svelte": "^1.2.7",
 		"svelte": "^5.0.0",
 		"svelte-check": "^4.0.0",
 		"tailwind-merge": "^3.5.0",
-		"tailwind-variants": "^3.2.2",
 		"tailwindcss": "^4.0.0",
-		"tw-animate-css": "^1.4.0",
 		"typescript": "^5.0.0",
 		"typescript-eslint": "^8.20.0",
 		"vite": "^6.2.6",
-		"vitest": "^3.2.3",
-		"wrangler": "^4.129.1"
-	},
-	"allowScripts": {
-		"workerd@1.20260907.1": true,
-		"esbuild@0.25.12": true,
-		"esbuild@0.28.1": true
+		"vitest": "^3.2.3"
 	}
 }

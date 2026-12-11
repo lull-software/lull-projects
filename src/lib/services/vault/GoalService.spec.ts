@@ -19,7 +19,7 @@ let service: GoalService;
 beforeEach(async () => {
 	adapter = new MemoryVaultAdapter({
 		'.obsidian/app.json': '{}',
-		'Notes/Goals/Ship lull-pm.md': GOAL,
+		'Notes/Goals/Ship lull-projects.md': GOAL,
 		'Projects/Marketing Website.md': '---\ncategories:\n  - "[[Projects]]"\n---\n'
 	});
 	service = await GoalService.open(adapter);
@@ -31,11 +31,11 @@ async function goals() {
 
 describe('reading', () => {
 	it('lists goals by category', async () => {
-		expect((await goals()).map((g) => g.name)).toEqual(['Ship lull-pm']);
+		expect((await goals()).map((g) => g.name)).toEqual(['Ship lull-projects']);
 	});
 
 	it('reads buckets: as the bucket a goal sits in', async () => {
-		const goal = await service.readGoal('Notes/Goals/Ship lull-pm.md');
+		const goal = await service.readGoal('Notes/Goals/Ship lull-projects.md');
 		expect(goal.parent).toEqual({ kind: 'bucket', name: 'Ferret Media' });
 		expect(goal.status).toBe('In Progress');
 	});
@@ -88,7 +88,7 @@ describe('creating', () => {
 });
 
 describe('editing', () => {
-	const path = 'Notes/Goals/Ship lull-pm.md';
+	const path = 'Notes/Goals/Ship lull-projects.md';
 
 	it('changes status', async () => {
 		expect((await service.setStatus(path, 'Done')).status).toBe('Done');

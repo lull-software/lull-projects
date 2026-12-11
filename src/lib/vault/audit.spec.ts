@@ -33,7 +33,6 @@ describe('auditVault', () => {
 					'buckets:\n  - "[[Ferret Media]]"\nprojects:\n  - "[[Marketing Website]]"\n'
 				),
 				'Tasks/Buy milk.md': task('buckets:\n  - "[[Personal]]"\n'),
-				// org: is not a bucket, and not lull-pm's business — never a finding either way.
 				'Notes/Goals/Run.md':
 					'---\ncategories:\n  - "[[Goals]]"\nbuckets:\n  - "[[Personal]]"\norg:\n  - "[[KdG]]"\n---\n'
 			})
@@ -44,7 +43,7 @@ describe('auditVault', () => {
 		expect(await audit({})).toEqual([]);
 	});
 
-	it('reports a note whose frontmatter does not parse, and says lull-pm will not write it', async () => {
+	it('reports a note whose frontmatter does not parse, and says lull-projects will not write it', async () => {
 		const findings = await audit({
 			'Projects/Broken.md': '---\ncategories: [[[Projects]]\nstatus: Idea\n---\nbody\n'
 		});
@@ -134,7 +133,7 @@ describe('auditVault', () => {
 		expect(findings[0].suggestion).toMatch(/remove it when convenient/);
 	});
 
-	it('reports an uncategorised note sitting in one of lull-pm folders', async () => {
+	it('reports an uncategorised note sitting in one of its folders', async () => {
 		const findings = await audit({ 'Projects/Stray.md': '# Just some writing\n' });
 
 		expect(findings.map((f) => f.kind)).toEqual(['uncategorised']);

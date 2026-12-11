@@ -1,19 +1,3 @@
-/**
- * What lull-pm cannot make sense of — reported, never repaired.
- *
- * The vault belongs to the user. Notes are written by hand, over years, in whatever shape made
- * sense at the time, and lull-pm is a lens on that — not an authority over it. So nothing in this
- * module writes. It reads the vault, says plainly what it could not place and why, and leaves every
- * decision where it belongs.
- *
- * That is a deliberate limit, not a missing feature. A sweep that "tidied" 558 notes into lull-pm's
- * preferred shape would be the single most destructive thing this app could do, and it would do it
- * silently, across files no one asked it to touch. An overview costs one screen and loses nothing.
- *
- * lull-pm still writes — a status change, a new task, a parent the user picked. The difference is
- * that every one of those is a thing the user just asked for, on the note they were looking at.
- */
-
 import {
 	bucketsOn,
 	parentViolation,
@@ -36,8 +20,8 @@ export type FindingKind =
 /**
  * How much a finding matters.
  *
- * - `blocking` — lull-pm will refuse to write this note at all until it is fixed.
- * - `notice` — lull-pm works fine, but the note is probably not saying what the user meant.
+ * - `blocking` — lull-projects will refuse to write this note at all until it is fixed.
+ * - `notice` — lull-projects works fine, but the note is probably not saying what the user meant.
  */
 export type Severity = 'blocking' | 'notice';
 
@@ -48,7 +32,7 @@ export interface Finding {
 	path: string;
 	/** The note's title, `!` stripped. */
 	title: string;
-	/** What lull-pm sees, in the user's terms. */
+	/** What lull-projects sees, in the user's terms. */
 	detail: string;
 	/** What they might do about it — phrased as a suggestion, because it is theirs to decide. */
 	suggestion: string;
@@ -56,12 +40,8 @@ export interface Finding {
 
 export interface AuditOptions {
 	/**
-	 * The folders lull-pm reads its note *types* from — `Projects`, `Tasks`, `Companies`,
+	 * The folders lull-projects reads its note *types* from — `Projects`, `Tasks`, `Companies`,
 	 * `Notes/Goals`, `Buckets`.
-	 *
-	 * The inbox folder is deliberately not one of these. `_Inbox Notes/` is where Obsidian drops a
-	 * new note before it is anything in particular, so having no category there is the normal state,
-	 * not a problem to report.
 	 */
 	typedFolders: string[];
 	/** Where bucket notes live, so a note there without the `#buckets` tag can be pointed out. */
@@ -71,7 +51,6 @@ export interface AuditOptions {
 /** The tag that makes a note a bucket. */
 const BUCKET_TAG = 'buckets';
 
-/** The categories lull-pm understands, and the parent rule each one follows. */
 const TYPED_CATEGORIES: { category: string; type: ParentedType }[] = [
 	{ category: 'Projects', type: 'project' },
 	{ category: 'Tasks', type: 'task' },
@@ -87,8 +66,6 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 	);
 
 	for (const note of index.all) {
-		// A note whose YAML does not parse is the only thing here that actually stops lull-pm: it
-		// will read the note, show it, and refuse every write to it until the YAML is valid.
 		if (note.note.hasFrontmatter && note.note.errors.length > 0) {
 			findings.push({
 				kind: 'unparseable-frontmatter',
@@ -96,7 +73,8 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 				path: note.path,
 				title: note.title,
 				detail: `Its frontmatter does not parse: ${note.note.errors[0]}`,
-				suggestion: 'lull-pm will show this note but refuse to change it. Fix the YAML in Obsidian.'
+				suggestion:
+					'Lull Projects will show this note but refuse to change it. Fix the YAML in Obsidian.'
 			});
 			continue;
 		}
@@ -111,7 +89,7 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 					path: note.path,
 					title: note.title,
 					detail: connectionSummary(note, type),
-					suggestion: `A ${type} sits in one bucket${type === 'task' ? ' and at most one project' : ''}. lull-pm shows the first and leaves the note alone.`
+					suggestion: `A ${type} sits in one bucket${type === 'task' ? ' and at most one project' : ''}. Lull Projects shows the first and leaves the note alone.`
 				});
 			}
 
@@ -155,7 +133,7 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 				path: note.path,
 				title: note.title,
 				detail: `It sits in ${options.bucketsFolder}/ but is not tagged #${BUCKET_TAG}.`,
-				suggestion: `lull-pm finds buckets by the #${BUCKET_TAG} tag. Add it in Obsidian if this is a bucket.`
+				suggestion: `Lull Projects finds buckets by the #${BUCKET_TAG} tag. Add it in Obsidian if this is a bucket.`
 			});
 		} else if (note.categories.length === 0 && !note.tags.includes(BUCKET_TAG)) {
 			const reason = whyItLooksLikeOurs(note, index, options.typedFolders);
@@ -167,7 +145,7 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 					title: note.title,
 					detail: reason,
 					suggestion:
-						'lull-pm finds notes by `categories:`, so it cannot see this one. Add the category in Obsidian if it should show up.'
+						'Lull Projects finds notes by `categories:`, so it cannot see this one. Add the category in Obsidian if it should show up.'
 				});
 			}
 		}
@@ -198,22 +176,6 @@ function claims(note: IndexedNote, category: string): boolean {
 	return note.categories.some((name) => name.toLowerCase() === wanted);
 }
 
-/**
- * Why an uncategorised note looks like one lull-pm should have been able to see — or null when it
- * does not, which is almost always.
- *
- * The vault has 558 uncategorised notes and nearly all of them are ordinary writing with no
- * business on this page. Two signals survive that filter, and both are narrow on purpose:
- *
- * - it sits **directly in** a typed folder, where every neighbour is a project or a task, or
- * - it is the **main note of its own folder** inside one of those trees — the `!` marker, or a
- *   name matching its folder. `Companies/lull-Software/lull.app/!lull.app.md` is the case that
- *   matters: plainly a project, invisible to lull-pm, and not something to fix behind the user.
- *
- * A *sub-note* is explicitly not a finding. `Projects/Archived/SA Project/Feedback Sprint 1 SA.md`
- * sits under `!SA Project.md` and is supposed to carry no category — flagging all 70-odd of those
- * would bury the two findings that matter.
- */
 function whyItLooksLikeOurs(
 	note: IndexedNote,
 	index: VaultIndex,
@@ -258,16 +220,6 @@ function connectionSummary(note: IndexedNote, type: ParentedType): string {
 	return `It is connected to ${links.join(' and ')}.`;
 }
 
-/**
- * A task whose project sits in one bucket while the task says another — or says none.
- *
- * Not cosmetic: `Tasks.base` finds a bucket's tasks with `buckets.contains(this)`, and lists a task
- * with no bucket under Personal. So a task in a Ferret Media project that names no bucket shows up
- * as personal in the vault's own dashboards, and nowhere on Ferret Media's.
- *
- * A project nobody has put in a bucket asks nothing of its tasks, and a project lull-pm cannot find
- * is not this check's business.
- */
 function bucketMismatch(
 	note: IndexedNote,
 	projectBuckets: Map<string, string | null>
@@ -289,7 +241,7 @@ function bucketMismatch(
 		detail: actual
 			? `Its project “${project}” is in bucket “${expected}”, but the task says “${actual}”.`
 			: `Its project “${project}” is in bucket “${expected}”, but the task names no bucket — so Tasks.base lists it under Personal.`,
-		suggestion: `Pick the project again in lull-pm, or set buckets: [[${expected}]] in Obsidian.`
+		suggestion: `Pick the project again in Lull Projects, or set buckets: [[${expected}]] in Obsidian.`
 	};
 }
 

@@ -1,11 +1,3 @@
-/**
- * Goals, read and written as notes claiming `categories: [[Goals]]`.
- *
- * Same discipline as the other services. New goals go beside the existing ones in `Notes/Goals/`;
- * lull-pm does not create `Categories/Goals.md` (the vault already has one), a `Goals.base`, or a
- * `Templates/Goal Template.md`. Those are the user's.
- */
-
 import { createNote, editNote, joinPath, noteName, type VaultAdapter } from '$lib/vault/adapter';
 import {
 	getScalar,

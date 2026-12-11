@@ -1,13 +1,3 @@
-/**
- * Buckets, read as notes tagged `#buckets` and written into `Buckets/`.
- *
- * Same discipline as `TaskService` and `ProjectService`: reads come from the shared vault index —
- * by tag, wherever the note lives — and creating one goes through `createNote`.
- *
- * lull-pm creates the `Buckets/` folder if it has to, because it has to put the note somewhere. It
- * does not write a category note or a `.base` for buckets; those are the user's.
- */
-
 import { createNote, joinPath, noteName, type VaultAdapter } from '$lib/vault/adapter';
 import { getString, parseNote, type ParsedNote } from '$lib/vault/frontmatter';
 import type { VaultIndex } from '$lib/vault/notes';

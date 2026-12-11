@@ -8,7 +8,6 @@ import {
 	keys,
 	parseNote,
 	removeFrontmatterKey,
-	renameFrontmatterKey,
 	setFrontmatterValue,
 	setFrontmatterValues,
 	setScalarValue
@@ -295,12 +294,6 @@ describe('line endings', () => {
 			'---\r\norg:\r\n  - "[[A]]"\r\n  - "[[B]]"\r\nstatus: Todo\r\n---\r\nbody\r\n'
 		);
 	});
-
-	it('renames a key without disturbing its line terminator', () => {
-		const crlf = '---\r\nRun/Workout: false\r\ncreated: 2026-06-09\r\n---\r\nbody\r\n';
-		const next = renameFrontmatterKey(crlf, 'Run/Workout', 'Stretch');
-		expect(next).toBe('---\r\nStretch: false\r\ncreated: 2026-06-09\r\n---\r\nbody\r\n');
-	});
 });
 
 describe('setFrontmatterValues', () => {
@@ -310,18 +303,6 @@ describe('setFrontmatterValues', () => {
 		expect(getString(parseNote(next), 'done')).toBe('2026-08-19');
 		expect(parseNote(next).body).toBe(parseNote(TASK_NOTE).body);
 		expect(getString(parseNote(next), 'created')).toBe('2026-08-14');
-	});
-});
-
-describe('renameFrontmatterKey', () => {
-	it('renames a habit key and keeps its value', () => {
-		const next = renameFrontmatterKey(DAILY_NOTE, 'Run/Workout', 'Stretch/Run/Workout');
-		expect(next).toBe(DAILY_NOTE.replace('Run/Workout: false', 'Stretch/Run/Workout: false'));
-		expect(getBoolean(parseNote(next), 'Stretch/Run/Workout')).toBe(false);
-	});
-
-	it('is a no-op when the key is absent', () => {
-		expect(renameFrontmatterKey(DAILY_NOTE, 'Nope', 'Still Nope')).toBe(DAILY_NOTE);
 	});
 });
 

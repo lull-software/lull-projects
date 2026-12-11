@@ -1,122 +1,29 @@
 <script lang="ts">
-	import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
-	import { projectManager, projectState } from '$lib/managers/ProjectManager.svelte';
-	import { bucketManager, bucketState } from '$lib/managers/BucketManager.svelte';
-	import { vaultState } from '$lib/managers/VaultManager.svelte';
-	import InboxRow from './components/InboxRow.svelte';
-	import NewTaskDialog from '$lib/components/tasks/NewTaskDialog.svelte';
-	import TaskDetailSheet from '$lib/components/tasks/TaskDetailSheet.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import PlusIcon from '@lucide/svelte/icons/plus';
-	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import TaskList from '$lib/components/TaskList.svelte';
+	import TopBar from '$lib/components/TopBar.svelte';
+	import { taskState } from '$lib/managers/TaskManager.svelte';
+	import { inboxTasks } from '$lib/stores/taskFilters';
+	import { uiState } from '$lib/stores/ui.svelte';
+	import { cn } from '$lib/utils';
 
-	let newTaskOpen = $state(false);
-	let detailOpen = $state(false);
-	let selectedPath = $state<string | null>(null);
-
-	$effect(() => {
-		if (vaultState.status === 'ready' && taskState.tasks.length === 0 && !taskState.isLoading) {
-			void taskManager.load();
-		}
-		if (
-			vaultState.status === 'ready' &&
-			projectState.projects.length === 0 &&
-			!projectState.isLoading
-		) {
-			void projectManager.load();
-		}
-		if (
-			vaultState.status === 'ready' &&
-			bucketState.buckets.length === 0 &&
-			!bucketState.isLoading
-		) {
-			void bucketManager.load();
-		}
-	});
-
-	// Follow the vault: an edit made in Obsidian should show up here without a manual refresh.
-	$effect(() => {
-		const adapter = vaultState.adapter;
-		if (!adapter) return;
-
-		let disposeTasks: (() => void) | undefined;
-		let disposeProjects: (() => void) | undefined;
-		void adapter.watch(() => taskManager.refreshQuietly()).then((fn) => (disposeTasks = fn));
-		void adapter.watch(() => projectManager.refreshQuietly()).then((fn) => (disposeProjects = fn));
-		return () => {
-			disposeTasks?.();
-			disposeProjects?.();
-		};
-	});
-
-	// Most recently captured first, so triage works through what just landed here.
-	const inboxTasks = $derived(
-		taskState.tasks
-			.filter((task) => task.status === 'Inbox')
-			.sort((a, b) => (b.created ?? '').localeCompare(a.created ?? ''))
-	);
-
-	function openTask(path: string) {
-		selectedPath = path;
-		detailOpen = true;
-	}
+	const tasks = $derived(inboxTasks(taskState.tasks, uiState.activeBucket));
 </script>
 
-<svelte:head>
-	<title>lull-pm — inbox</title>
-</svelte:head>
+<svelte:head><title>Inbox · Lull Projects</title></svelte:head>
 
-<main class="mx-auto w-full max-w-3xl p-6 md:p-10">
-	<header class="flex flex-wrap items-center justify-between gap-4 pb-2">
-		<h1 class="text-base font-medium">Inbox</h1>
-		<Button variant="outline" size="xs" onclick={() => (newTaskOpen = true)}>
-			<PlusIcon class="size-4" />
-			New task
-		</Button>
-	</header>
-	<p class="pb-6 text-sm text-muted-foreground">
-		Every task starts here, with no due date and no do date. Give one a date, a bucket or a project
-		right here, then send it to Whenever (no rush) or Unstarted (it has a plan).
-	</p>
-
-	{#if taskState.error}
-		<div
-			class="mb-6 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
-		>
-			<TriangleAlertIcon class="mt-0.5 size-4 shrink-0 text-destructive" />
-			<span>{taskState.error}</span>
-		</div>
-	{/if}
-
-	{#if taskState.isLoading && taskState.tasks.length === 0}
-		<div class="flex justify-center py-16">
-			<Spinner class="size-5 text-muted-foreground" />
-		</div>
-	{:else if inboxTasks.length === 0}
-		<div class="rounded-lg border border-dashed p-10 text-center">
-			<p class="text-sm text-muted-foreground">Inbox is empty — everything has a plan.</p>
-			<Button class="mt-4" variant="outline" size="sm" onclick={() => (newTaskOpen = true)}>
-				Capture something
-			</Button>
-		</div>
-	{:else}
-		<div class="flex flex-col gap-2">
-			{#each inboxTasks as task (task.path)}
-				<InboxRow {task} onopen={() => openTask(task.path)} />
-			{/each}
-		</div>
-	{/if}
-</main>
-
-<NewTaskDialog
-	bind:open={newTaskOpen}
-	onClose={() => (newTaskOpen = false)}
-	onCreated={(path) => {
-		newTaskOpen = false;
-		selectedPath = path;
-		detailOpen = true;
-	}}
-/>
-
-<TaskDetailSheet bind:open={detailOpen} path={selectedPath} />
+<div class="px-10 pt-[52px] pb-10 max-md:px-6 max-md:pt-12 max-md:pb-6">
+	<div
+		class={cn(
+			'mx-auto flex flex-col gap-10 max-md:gap-7',
+			uiState.viewMode === 'board' ? 'max-w-[1200px]' : 'max-w-[760px]'
+		)}
+	>
+		<TopBar title="Inbox" subtitle="Tasks without a day yet" viewToggle />
+		<TaskList
+			{tasks}
+			quickAddPlaceholder="Capture a task"
+			emptyTitle="Nothing waiting in the inbox"
+			emptyHint="New tasks land here until they get a do date or a due date."
+		/>
+	</div>
+</div>

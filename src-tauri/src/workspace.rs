@@ -1,0 +1,415 @@
+use std::fs;
+use std::io::{ErrorKind, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
+
+use serde::Serialize;
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_fs::FsExt;
+use tauri_plugin_opener::OpenerExt;
+
+const CONFIG_PATH: &str = ".lull/config.json";
+
+const FOLDERS: [&str; 7] = [
+    "Tasks",
+    "Projects",
+    "Notes/Goals",
+    "Buckets",
+    "Daily Notes",
+    "Templates",
+    ".lull",
+];
+
+const CONFIG: &str = r#"{
+	"version": 1,
+	"folders": {
+		"tasks": "Tasks",
+		"projects": "Projects",
+		"goals": "Notes/Goals",
+		"buckets": "Buckets",
+		"inbox": "_Inbox Notes"
+	}
+}
+"#;
+
+const TASK_TEMPLATE: &str = r#"---
+categories:
+  - "[[Tasks]]"
+status: Inbox
+priority: Medium
+buckets:
+projects:
+due:
+do:
+created: <% tp.date.now("YYYY-MM-DD") %>
+date: "[[<% tp.date.now('YYYY-MM-DD') %>]]"
+done:
+---
+## Steps
+-  [ ]
+
+## Notes
+"#;
+
+const PROJECT_TEMPLATE: &str = r#"---
+categories:
+  - "[[Projects]]"
+buckets:
+clients:
+status:
+created: <% tp.date.now("YYYY-MM-DD") %>
+date: "[[<% tp.date.now('YYYY-MM-DD') %>]]"
+start:
+end:
+---
+
+## Tasks
+"#;
+
+const PERSONAL_BUCKET: &str = "---\ntags:\n  - buckets\n---\n";
+
+const STARTER_FILES: [(&str, &str); 4] = [
+    (CONFIG_PATH, CONFIG),
+    ("Templates/Task Template.md", TASK_TEMPLATE),
+    ("Templates/Project Template.md", PROJECT_TEMPLATE),
+    ("Buckets/Personal.md", PERSONAL_BUCKET),
+];
+
+#[derive(Default)]
+pub struct ActiveWorkspace(Mutex<Option<PathBuf>>);
+
+impl ActiveWorkspace {
+    fn set(&self, root: PathBuf) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(root);
+    }
+
+    fn root(&self) -> Option<PathBuf> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkspaceInfo {
+    path: String,
+    name: String,
+    has_obsidian: bool,
+    created: bool,
+}
+
+fn grant(app: &AppHandle, active: &ActiveWorkspace, root: &Path) -> Result<(), String> {
+    let shown = root.display();
+    let scope = app.fs_scope();
+    scope
+        .allow_directory(root, true)
+        .map_err(|e| format!("Could not grant access to {shown}: {e}"))?;
+
+    // The scope widened at runtime matches a leading dot literally whatever `requireLiteralLeadingDot`
+    // says, so `**` never reaches `.lull` or `.obsidian`. Each dot-entry at the root is allowed by
+    // its exact path instead.
+    if let Ok(entries) = fs::read_dir(root) {
+        for entry in entries.flatten() {
+            if !entry.file_name().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let entry_path = entry.path();
+            let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
+            let allowed = if is_dir {
+                scope.allow_directory(&entry_path, true)
+            } else {
+                scope.allow_file(&entry_path)
+            };
+            if let Err(e) = allowed {
+                log::warn!("Could not widen scope for {}: {e}", entry_path.display());
+            }
+        }
+    }
+
+    let canonical = fs::canonicalize(root).map_err(|e| format!("Could not open {shown}: {e}"))?;
+    active.set(canonical);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn allow_vault(
+    app: AppHandle,
+    active: State<'_, ActiveWorkspace>,
+    path: String,
+) -> Result<(), String> {
+    let root = PathBuf::from(&path);
+    if !root.is_dir() {
+        return Err(format!("{path} is not a folder"));
+    }
+    grant(&app, &active, &root)
+}
+
+#[tauri::command]
+pub fn default_workspace_dir(app: AppHandle) -> Result<String, String> {
+    let paths = app.path();
+    default_dir(paths.document_dir().ok(), paths.home_dir().ok())
+        .map(|dir| dir.display().to_string())
+}
+
+fn default_dir(documents: Option<PathBuf>, home: Option<PathBuf>) -> Result<PathBuf, String> {
+    documents
+        .filter(|dir| dir.is_dir())
+        .or(home)
+        .map(|dir| dir.join("Lull"))
+        .ok_or_else(|| "Could not find your Documents or home folder".to_owned())
+}
+
+fn scaffold(root: &Path) -> Result<bool, String> {
+    let failed =
+        |path: &Path, e: std::io::Error| format!("Could not create {}: {e}", path.display());
+    let created = !root.join(CONFIG_PATH).exists();
+
+    for folder in FOLDERS {
+        let dir = root.join(folder);
+        fs::create_dir_all(&dir).map_err(|e| failed(&dir, e))?;
+    }
+
+    for (relative, contents) in STARTER_FILES {
+        let path = root.join(relative);
+        let mut file = match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(failed(&path, e)),
+        };
+        if let Err(e) = file.write_all(contents.as_bytes()) {
+            drop(file);
+            let _ = fs::remove_file(&path);
+            return Err(failed(&path, e));
+        }
+    }
+
+    Ok(created)
+}
+
+#[tauri::command(async)]
+pub fn create_workspace(
+    app: AppHandle,
+    active: State<'_, ActiveWorkspace>,
+    path: String,
+) -> Result<WorkspaceInfo, String> {
+    let root = PathBuf::from(&path);
+    if !root.is_absolute() {
+        return Err(format!("{path} is not a full folder path"));
+    }
+    let created = scaffold(&root)?;
+    grant(&app, &active, &root)?;
+    Ok(WorkspaceInfo {
+        name: root
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.clone()),
+        has_obsidian: root.join(".obsidian").is_dir(),
+        path,
+        created,
+    })
+}
+
+/// Canonicalizes `path` and refuses anything outside `root`, including symlinks and `..`.
+fn path_within_workspace(root: &Path, path: &Path) -> Result<PathBuf, String> {
+    let shown = path.display();
+    let resolved = fs::canonicalize(path).map_err(|e| format!("Could not find {shown}: {e}"))?;
+    if resolved.starts_with(root) {
+        Ok(resolved)
+    } else {
+        Err(format!("{shown} is outside the open workspace"))
+    }
+}
+
+#[tauri::command]
+pub fn open_workspace_folder(
+    app: AppHandle,
+    active: State<'_, ActiveWorkspace>,
+    path: String,
+) -> Result<(), String> {
+    let root = active.root().ok_or("No workspace is open")?;
+    let resolved = path_within_workspace(&root, Path::new(&path))?;
+    if !resolved.is_dir() {
+        return Err(format!("{path} is not a folder"));
+    }
+    let resolved_str = resolved.to_string_lossy();
+    app.opener()
+        .open_path(resolved_str.as_ref(), None::<&str>)
+        .map_err(|e| format!("Could not open {path}: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(root: &Path, relative: &str) -> String {
+        fs::read_to_string(root.join(relative)).unwrap()
+    }
+
+    #[test]
+    fn a_new_workspace_gets_every_folder_and_starter_file() {
+        let parent = tempfile::tempdir().unwrap();
+        let root = parent.path().join("Lull");
+
+        assert_eq!(scaffold(&root), Ok(true));
+
+        for folder in FOLDERS {
+            assert!(root.join(folder).is_dir(), "{folder}");
+        }
+        for (relative, contents) in STARTER_FILES {
+            assert_eq!(read(&root, relative), contents, "{relative}");
+        }
+        let config: serde_json::Value = serde_json::from_str(&read(&root, CONFIG_PATH)).unwrap();
+        assert_eq!(
+            config,
+            serde_json::json!({
+                "version": 1,
+                "folders": {
+                    "tasks": "Tasks",
+                    "projects": "Projects",
+                    "goals": "Notes/Goals",
+                    "buckets": "Buckets",
+                    "inbox": "_Inbox Notes"
+                }
+            })
+        );
+        assert!(read(&root, "Templates/Task Template.md").contains("  - \"[[Tasks]]\"\n"));
+        assert!(read(&root, "Templates/Project Template.md").contains("  - \"[[Projects]]\"\n"));
+        assert!(read(&root, "Buckets/Personal.md").contains("tags:\n  - buckets\n"));
+    }
+
+    #[test]
+    fn scaffolding_twice_leaves_existing_notes_byte_identical() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        assert_eq!(scaffold(root), Ok(true));
+
+        let edited = [
+            (
+                CONFIG_PATH,
+                "{\"folders\":{\"tasks\":\"Todo\"},\"habits\":{\"x\":1}}",
+            ),
+            (
+                "Buckets/Personal.md",
+                "---\ntags:\n  - buckets\nsummary: Mine\n---\r\nBody\n",
+            ),
+            (
+                "Templates/Task Template.md",
+                "---\ncategories:\n  - \"[[Tasks]]\"\n---\n",
+            ),
+        ];
+        for (relative, contents) in edited {
+            fs::write(root.join(relative), contents).unwrap();
+        }
+        fs::remove_dir(root.join("Daily Notes")).unwrap();
+
+        assert_eq!(scaffold(root), Ok(false));
+
+        for (relative, contents) in edited {
+            assert_eq!(read(root, relative), contents, "{relative}");
+        }
+        assert_eq!(
+            read(root, "Templates/Project Template.md"),
+            PROJECT_TEMPLATE
+        );
+        assert!(root.join("Daily Notes").is_dir());
+    }
+
+    #[test]
+    fn an_existing_vault_keeps_its_notes_and_gains_only_what_is_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".obsidian")).unwrap();
+        fs::create_dir_all(root.join("Buckets")).unwrap();
+        let personal = "---\ntags:\n  - buckets\ncategories:\n  - \"[[People]]\"\n---\n";
+        fs::write(root.join("Buckets/Personal.md"), personal).unwrap();
+
+        assert_eq!(scaffold(root), Ok(true));
+
+        assert_eq!(read(root, "Buckets/Personal.md"), personal);
+        assert_eq!(read(root, CONFIG_PATH), CONFIG);
+        assert_eq!(read(root, "Templates/Task Template.md"), TASK_TEMPLATE);
+        assert!(root.join(".obsidian").is_dir());
+    }
+
+    #[test]
+    fn a_workspace_path_that_is_a_file_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("notes.txt");
+        fs::write(&file, "x").unwrap();
+        assert!(scaffold(&file).unwrap_err().starts_with("Could not create"));
+        assert_eq!(fs::read_to_string(&file).unwrap(), "x");
+    }
+
+    #[test]
+    fn the_root_and_its_children_are_within_the_workspace() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = fs::canonicalize(dir.path()).unwrap().join("Lull");
+        fs::create_dir_all(root.join("Notes/Goals")).unwrap();
+
+        assert_eq!(path_within_workspace(&root, &root), Ok(root.clone()));
+        assert_eq!(
+            path_within_workspace(&root, &root.join("Notes/Goals")),
+            Ok(root.join("Notes/Goals"))
+        );
+        assert_eq!(
+            path_within_workspace(&root, &root.join("Notes/../Notes/Goals")),
+            Ok(root.join("Notes/Goals"))
+        );
+    }
+
+    #[test]
+    fn escapes_and_sibling_folders_are_outside_the_workspace() {
+        let dir = tempfile::tempdir().unwrap();
+        let parent = fs::canonicalize(dir.path()).unwrap();
+        let root = parent.join("Lull");
+        fs::create_dir_all(root.join("Tasks")).unwrap();
+        fs::create_dir_all(parent.join("Lull2")).unwrap();
+        fs::create_dir_all(parent.join("Secrets")).unwrap();
+
+        for outside in [
+            parent.clone(),
+            parent.join("Lull2"),
+            root.join(".."),
+            root.join("../Secrets"),
+            root.join("Tasks/../../Secrets"),
+            PathBuf::from("/"),
+        ] {
+            let error = path_within_workspace(&root, &outside).unwrap_err();
+            assert!(error.ends_with("is outside the open workspace"), "{error}");
+        }
+        assert!(path_within_workspace(&root, &root.join("Missing")).is_err());
+        assert!(path_within_workspace(&root, Path::new("Tasks")).is_err());
+
+        #[cfg(unix)]
+        {
+            let link = root.join("Shortcut");
+            std::os::unix::fs::symlink(parent.join("Secrets"), &link).unwrap();
+            assert!(path_within_workspace(&root, &link).is_err());
+        }
+    }
+
+    #[test]
+    fn the_default_workspace_goes_in_documents_when_it_exists() {
+        let dir = tempfile::tempdir().unwrap();
+        let documents = dir.path().join("Documents");
+        let home = dir.path().join("home");
+        fs::create_dir(&documents).unwrap();
+
+        assert_eq!(
+            default_dir(Some(documents.clone()), Some(home.clone())),
+            Ok(documents.join("Lull"))
+        );
+        assert_eq!(
+            default_dir(Some(dir.path().join("Missing")), Some(home.clone())),
+            Ok(home.join("Lull"))
+        );
+        assert_eq!(default_dir(None, Some(home.clone())), Ok(home.join("Lull")));
+        assert!(default_dir(None, None).is_err());
+    }
+}

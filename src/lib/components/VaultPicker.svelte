@@ -1,0 +1,95 @@
+<script lang="ts">
+	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { recentVaults, vaultLabel } from '$lib/stores/recentVaults';
+	import { uiState } from '$lib/stores/ui.svelte';
+	import { isTauri } from '$lib/vault/adapter.tauri';
+	import LullMark from './LullMark.svelte';
+	import WindowClose from './WindowClose.svelte';
+
+	const desktop = isTauri();
+	const recents = desktop ? recentVaults() : [];
+	const opening = $derived(vaultState.status === 'opening');
+	const canGoBack = $derived(vaultState.status === 'ready' && vaultState.adapter !== null);
+</script>
+
+<div class="flex min-h-screen flex-col bg-[#0A0A0B]">
+	<div data-tauri-drag-region class="flex h-14 items-center px-3">
+		{#if canGoBack}
+			<button
+				class="lull-btn-ghost h-11 px-3.5 text-[14px]"
+				onclick={() => (uiState.pickerOpen = false)}
+			>
+				Back to {vaultState.adapter?.name}
+			</button>
+		{/if}
+		<div data-tauri-drag-region class="h-full flex-1"></div>
+		<WindowClose />
+	</div>
+
+	<main class="grid flex-1 place-items-center px-6 pb-20">
+		<div class="flex w-full max-w-[400px] flex-col items-center text-center">
+			<LullMark width={52} height={44} class="text-[#E6E7EA]" />
+			<h1
+				class="mt-7 pl-[0.34em] text-[28px] leading-none font-light tracking-[0.34em] text-[#E6E7EA]"
+			>
+				lull
+			</h1>
+			<p class="mt-6 max-w-[320px] text-[16px] text-[#9A9DA4]">
+				Your tasks, projects, and goals in plain markdown files.
+			</p>
+
+			{#if vaultState.error}
+				<p
+					class="mt-6 w-full rounded-[2px] bg-[#111113] px-5 py-3.5 text-left text-[14px] text-[#E6E7EA]"
+					role="alert"
+				>
+					{vaultState.error}
+				</p>
+			{/if}
+
+			<div class="mt-10 flex w-full max-w-[320px] flex-col gap-2">
+				<button
+					class="lull-btn-primary w-full"
+					disabled={opening}
+					onclick={() => vaultManager.createWorkspace()}
+				>
+					{opening ? 'Opening…' : 'Create a workspace'}
+				</button>
+				<button
+					class="lull-btn-surface w-full disabled:opacity-40"
+					disabled={!desktop || opening}
+					onclick={() => vaultManager.pickFolder()}
+				>
+					Open an existing workspace
+				</button>
+				{#if !desktop}
+					<p class="mt-2 text-[13px] text-[#7E8189]">
+						Opening a folder on disk needs the desktop app.
+					</p>
+					<button
+						class="mx-auto flex min-h-11 items-center px-2 text-[#9A9DA4] hover:text-[#E6E7EA]"
+						onclick={() => vaultManager.openSample()}
+					>
+						Try sample workspace
+					</button>
+				{/if}
+			</div>
+
+			{#if recents.length > 0}
+				<div class="mt-12 flex w-full flex-col text-left">
+					<h2 class="px-3.5 pb-1 text-[13px] text-[#7E8189]">Recent</h2>
+					{#each recents as path (path)}
+						<button
+							class="flex min-h-[52px] flex-col justify-center rounded-[2px] px-3.5 py-2 text-left hover:bg-[#111113]"
+							disabled={opening}
+							onclick={() => vaultManager.openPath(path)}
+						>
+							<span class="truncate text-[#E6E7EA]">{vaultLabel(path)}</span>
+							<span class="truncate text-[13px] text-[#7E8189]">{path}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	</main>
+</div>

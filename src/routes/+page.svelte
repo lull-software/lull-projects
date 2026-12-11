@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 
-	$effect(() => {
-		goto('/inbox', { replaceState: true });
+	onMount(() => {
+		void goto(resolve('/today'), { replaceState: true });
 	});
 </script>

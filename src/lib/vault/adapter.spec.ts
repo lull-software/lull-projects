@@ -55,9 +55,9 @@ describe('paths', () => {
 	});
 
 	it("allows reading Obsidian's config but refuses to write there", () => {
-		// lull reads .obsidian/daily-notes.json to find the daily note folder and template.
-		expect(() => assertSafePath('.obsidian/daily-notes.json')).not.toThrow();
-		expect(() => assertWritablePath('.obsidian/daily-notes.json')).toThrow(/not lull's to change/);
+		const templater = '.obsidian/plugins/templater-obsidian/data.json';
+		expect(() => assertSafePath(templater)).not.toThrow();
+		expect(() => assertWritablePath(templater)).toThrow(/not lull's to change/);
 		expect(() => assertWritablePath('.git/config')).toThrow(/not lull's to change/);
 	});
 });

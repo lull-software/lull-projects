@@ -1,19 +1,3 @@
-/**
- * Where lull-pm learns how a vault is laid out.
- *
- * Two sources, deliberately separate:
- *
- * - **Obsidian's own config**, read-only. `.obsidian/app.json` already knows where new notes land,
- *   so lull-pm reads it instead of guessing.
- *
- * - **`.lull/config.json`**, ours to write. It holds only things the vault has no opinion about —
- *   which folders hold which kind of note, in case a vault names them differently than this one does.
- *   Nothing in it is data — delete the file and you lose nothing but lull-pm falling back to its
- *   defaults. It lives inside the vault so it travels with whatever sync the user already has, and in
- *   a dot-folder so Obsidian ignores it. This file is shared with lull-obsidian-app's habit config by
- *   convention (same `.lull/config.json`), but each app only reads the keys it understands.
- */
-
 import type { VaultAdapter } from './adapter';
 
 export const LULL_CONFIG_PATH = '.lull/config.json';
@@ -39,17 +23,6 @@ export async function readAppSettings(adapter: VaultAdapter): Promise<ObsidianAp
 /* Templater                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Templater already knows which template a new note in a given folder should use.
- *
- * The vault has `enable_folder_templates: true` and a `folder_templates` list mapping
- * `Projects → Templates/Project Template.md`, `Companies/.../Videos → Templates/Youtube Video
- * Template.md`, and so on. That mapping *is* the project-type system, written in the plugin the
- * user already configures templates with — so lull-pm reads it rather than keeping a second,
- * divergent list of its own.
- *
- * Read-only, like `.obsidian/app.json`. Templater's settings are Templater's.
- */
 export const TEMPLATER_CONFIG_PATH = '.obsidian/plugins/templater-obsidian/data.json';
 
 export interface FolderTemplate {
@@ -92,8 +65,7 @@ export async function readTemplaterSettings(adapter: VaultAdapter): Promise<Temp
  * The template Templater would apply to a note created in `folder`, or null for none.
  *
  * Matches Templater's own resolution: the most specific folder that is an ancestor of (or equal to)
- * the destination wins, with `/` as the catch-all. Returns null when folder templates are switched
- * off, so lull-pm honours that setting rather than quietly using the list anyway.
+ * the destination wins, with `/` as the catch-all.
  */
 export function templateForFolder(settings: TemplaterSettings, folder: string): string | null {
 	if (!settings.enableFolderTemplates) return null;
@@ -117,19 +89,10 @@ function normaliseFolder(folder: string): string {
 	return trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
 }
 
-/* -------------------------------------------------------------------------- */
-/* lull-pm's own config                                                        */
-/* -------------------------------------------------------------------------- */
-
-export interface LullPmConfig {
-	/** Folders lull-pm reads its objects from, in case a vault names them differently. */
+export interface LullProjectsConfig {
 	folders: {
 		tasks: string;
 		projects: string;
-		/**
-		 * Not a note type any more — lull-pm has no companies page. Kept so the overview still looks
-		 * here for main notes with no category, like `Companies/lull Software/lull.app/!lull.app.md`.
-		 */
 		companies: string;
 		goals: string;
 		buckets: string;
@@ -138,7 +101,7 @@ export interface LullPmConfig {
 	};
 }
 
-export const DEFAULT_CONFIG: LullPmConfig = {
+export const DEFAULT_CONFIG: LullProjectsConfig = {
 	folders: {
 		tasks: 'Tasks',
 		projects: 'Projects',
@@ -149,24 +112,13 @@ export const DEFAULT_CONFIG: LullPmConfig = {
 	}
 };
 
-export async function readLullConfig(adapter: VaultAdapter): Promise<LullPmConfig> {
-	const raw = await readJson<Partial<LullPmConfig>>(adapter, LULL_CONFIG_PATH);
+export async function readLullConfig(adapter: VaultAdapter): Promise<LullProjectsConfig> {
+	const raw = await readJson<Partial<LullProjectsConfig>>(adapter, LULL_CONFIG_PATH);
 	if (!raw) return structuredClone(DEFAULT_CONFIG);
 
 	return {
 		folders: { ...DEFAULT_CONFIG.folders, ...raw.folders }
 	};
-}
-
-/**
- * Write lull-pm's keys into `.lull/config.json`, preserving any keys another lull app (e.g.
- * lull-obsidian-app's habit grouping) has already written there.
- */
-export async function writeLullConfig(adapter: VaultAdapter, config: LullPmConfig): Promise<void> {
-	await adapter.mkdir('.lull');
-	const existing = (await readJson<Record<string, unknown>>(adapter, LULL_CONFIG_PATH)) ?? {};
-	const merged = { ...existing, folders: config.folders };
-	await adapter.write(LULL_CONFIG_PATH, `${JSON.stringify(merged, null, '\t')}\n`);
 }
 
 /* -------------------------------------------------------------------------- */

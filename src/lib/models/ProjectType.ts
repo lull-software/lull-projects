@@ -1,32 +1,4 @@
 /**
- * A kind of project, and the pipeline it moves through.
- *
- * A content project goes Idea → Scripting → Filming → Editing → Review → Published. A development
- * project goes Idea → In Progress → Done. Both are projects; neither should be forced into the
- * other's statuses.
- *
- * **A type is a template note.** Templater already decides which template a new note in a given
- * folder gets — the vault has `enable_folder_templates: true` and maps `Projects → Templates/Project
- * Template.md`, `.../Videos → Templates/Youtube Video Template.md`. That mapping is a project-type
- * system in everything but name, so lull-pm reads it rather than keeping a second, divergent list
- * that would drift from the one the user actually edits.
- *
- * The template declares its own pipeline in frontmatter:
- *
- *     ---
- *     categories:
- *       - "[[Projects]]"
- *     type: Content
- *     statuses: [Idea, Scripting, Filming, Editing, Review, Published]
- *     status: Idea
- *     ---
- *
- * `type:` is ordinary frontmatter and is copied into every project made from the template — that is
- * the tag lull-pm reads back to know which pipeline a project is on. `statuses:` is *stripped* from
- * the created note, so each project carries its type rather than a duplicated copy of the list.
- */
-
-/**
  * What a status means to a view that does not know this type's vocabulary.
  *
  * The Today page has no idea what "Filming" is, and should not have to. Every status gets one of
@@ -57,7 +29,6 @@ export interface ProjectType {
  */
 export const DEFAULT_STATUSES = ['Idea', 'In Progress', 'On Hold', 'Done'] as const;
 
-/** The type a project with no `type:` is on. Not written to any note — just what lull-pm assumes. */
 export function defaultType(template = ''): ProjectType {
 	return {
 		name: '',
