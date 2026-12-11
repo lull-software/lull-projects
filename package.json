@@ -3,7 +3,7 @@
 	"private": true,
 	"version": "0.1.0",
 	"type": "module",
-	"description": "Lull Projects: tasks, projects, goals and buckets in a folder of markdown notes or an Obsidian vault.",
+	"description": "Lull Projects: tasks, projects, goals and buckets as markdown notes in a Lull workspace.",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",

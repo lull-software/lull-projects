@@ -52,8 +52,8 @@
 				</h2>
 				<p>
 					{auditState.notesChecked}
-					{auditState.notesChecked === 1 ? 'note' : 'notes'} checked. Lull only reports what it cannot
-					place. Fixing a note is your call.
+					{auditState.notesChecked === 1 ? 'note' : 'notes'} checked in this workspace. Lull only reports
+					what it cannot place. Fixing a note is your call.
 				</p>
 				{#if auditState.error}
 					<p class="text-[#E6E7EA]">{auditState.error}</p>

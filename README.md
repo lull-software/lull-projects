@@ -1,17 +1,17 @@
 # Lull Projects
 
-Lull Projects is the Lull app for tasks, projects, goals, and buckets. It is one of Lull's apps. Each app works on its own on a folder of markdown notes or an Obsidian vault. The central Lull app is [`lull-software/lull-app`](https://github.com/lull-software/lull-app).
+Lull Projects is the Lull app for tasks, projects, goals, and buckets. It is one of Lull's apps. Each app works on its own in a Lull workspace, a folder that holds whatever you and your agents need. Lull Projects keeps its notes in it as markdown. The central Lull app is [`lull-software/lull-app`](https://github.com/lull-software/lull-app).
 
 Lull Projects has no database and no account. Each task, project, goal, and bucket is a markdown note, and each edit changes only the frontmatter line you asked to change.
 
 ## Workspaces
 
-Lull Projects opens one of two kinds of folder:
+A Lull workspace is a folder. Lull Projects opens one in either of two ways:
 
-- A standalone Lull folder. Lull Projects creates it with a `.lull/` marker folder, starter templates, and one bucket.
-- An Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
+- Create a workspace. Lull Projects adds a `.lull/` marker folder, starter templates, and one bucket.
+- Open an existing folder, such as an Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
 
-[`docs/vault-spec.md`](docs/vault-spec.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
+See the [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) for what a workspace is. [`docs/notes-format.md`](docs/notes-format.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
 
 ## Views
 
@@ -43,7 +43,7 @@ npm install
 npm run dev          # browser dev server with an in-memory sample workspace
 npm run tauri:dev    # desktop app on a real folder
 npm test             # unit tests
-LULL_VAULT=/path/to/vault npm test   # unit tests and real-vault tests
+LULL_VAULT=/path/to/workspace npm test   # unit tests and real-workspace tests
 npm run check && npm run lint && npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```

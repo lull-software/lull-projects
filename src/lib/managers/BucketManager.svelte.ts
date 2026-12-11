@@ -17,7 +17,7 @@ export const bucketState = $state({
 let service: BucketService | null = null;
 
 async function requireService(): Promise<BucketService> {
-	if (!vaultState.adapter) throw new Error('No vault is open.');
+	if (!vaultState.adapter) throw new Error('No workspace is open.');
 	service ??= await BucketService.open(vaultState.adapter);
 	return service;
 }

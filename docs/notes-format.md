@@ -1,6 +1,8 @@
-# Lull vault format, version 0
+# Lull Projects notes format
 
-A Lull workspace is a folder of Markdown notes. This page lists the files, folders, and frontmatter fields that Lull reads and writes. Any app that follows it can share a workspace with Lull.
+These are the markdown notes Lull Projects keeps in a Lull workspace. A workspace is a folder that holds whatever its people and agents need, such as markdown, JSON, CSV, or SQLite files. The [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) says what a workspace is. This page lists the files, folders, and frontmatter fields that Lull Projects reads and writes in one. Any app that follows it can share those notes with Lull Projects.
+
+Format version 0.
 
 Version 0 can still change before version 1. The source of truth is `src/lib/vault/` and `src/lib/models/` in this repository, and `crates/lull-habits-core/` in [lull-habits](https://github.com/lull-software/lull-habits) for daily notes and habits.
 

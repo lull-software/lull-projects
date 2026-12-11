@@ -228,7 +228,7 @@ export function paletteCommands(): Command[] {
 		{
 			id: 'workspace:create',
 			group,
-			label: 'Create a Lull folder',
+			label: 'Create a workspace',
 			run: () => vaultManager.createWorkspace()
 		},
 		{ id: 'workspace:reload', group, label: 'Reload workspace', run: refreshVaultData }

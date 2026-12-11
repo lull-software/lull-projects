@@ -8,7 +8,7 @@ import { rememberVault } from '$lib/stores/recentVaults';
 const LAST_VAULT_KEY = 'lull-projects.vault.path';
 
 const NOT_A_WORKSPACE =
-	'This folder is not a Lull folder or an Obsidian vault yet. Create a Lull folder or choose an Obsidian vault.';
+	'This folder is not a Lull workspace or an Obsidian vault yet. Create a workspace or choose an Obsidian vault.';
 
 export type VaultStatus = 'idle' | 'opening' | 'ready' | 'error';
 
@@ -52,7 +52,7 @@ export const vaultManager = {
 			return;
 		}
 
-		const chosen = await chooseFolder('Choose a Lull folder or Obsidian vault');
+		const chosen = await chooseFolder('Choose a workspace or Obsidian vault');
 		if (chosen) await this.openPath(chosen);
 	},
 
@@ -102,7 +102,7 @@ export const vaultManager = {
 			const target =
 				path ??
 				(await this.defaultWorkspaceDir()) ??
-				(await chooseFolder('Choose where to create your Lull folder'));
+				(await chooseFolder('Choose where to create your workspace'));
 			if (!target) return;
 
 			const { invoke } = await import('@tauri-apps/api/core');

@@ -61,7 +61,7 @@
 			? 'Sample workspace held in browser memory. Nothing is written to disk.'
 			: vaultState.hasObsidian
 				? 'Obsidian vault. Lull reads some Obsidian settings and writes none of them.'
-				: 'Standalone Lull folder. Open it in Obsidian later and both apps share the same notes.'
+				: 'Standalone workspace. Open it in Obsidian later and both apps share the same notes.'
 	);
 
 	const heading = 'text-[13px] text-[#7E8189]';
@@ -194,8 +194,8 @@
 					<h3 id="settings-format" class={heading}>Workspace format</h3>
 					<p class="text-[13.5px]">
 						Every task, project, goal, and bucket is a plain markdown note, and every edit changes
-						one frontmatter line. Other apps can share the folder by following docs/vault-spec.md in
-						the lull-projects repository.
+						one frontmatter line. Other apps can share the workspace by following
+						docs/notes-format.md in the lull-projects repository.
 					</p>
 				</section>
 			</div>

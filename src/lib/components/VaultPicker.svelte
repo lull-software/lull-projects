@@ -53,14 +53,14 @@
 					disabled={opening}
 					onclick={() => vaultManager.createWorkspace()}
 				>
-					{opening ? 'Opening…' : 'Create a Lull folder'}
+					{opening ? 'Opening…' : 'Create a workspace'}
 				</button>
 				<button
 					class="lull-btn-surface w-full disabled:opacity-40"
 					disabled={!desktop || opening}
 					onclick={() => vaultManager.pickFolder()}
 				>
-					Open an existing vault
+					Open an existing workspace
 				</button>
 				{#if !desktop}
 					<p class="mt-2 text-[13px] text-[#7E8189]">
@@ -70,7 +70,7 @@
 						class="mx-auto flex min-h-11 items-center px-2 text-[#9A9DA4] hover:text-[#E6E7EA]"
 						onclick={() => vaultManager.openSample()}
 					>
-						Try sample vault
+						Try sample workspace
 					</button>
 				{/if}
 			</div>

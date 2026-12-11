@@ -30,7 +30,7 @@
 
 	const workspaceMenu = $derived<MenuOption[]>([
 		{ id: 'switch', label: 'Switch workspace' },
-		{ id: 'create', label: 'Create a Lull folder' },
+		{ id: 'create', label: 'Create a workspace' },
 		{ id: 'reload', label: 'Reload workspace' },
 		{ id: 'settings', label: 'Settings' },
 		...(isTauri() ? [{ id: 'folder', label: 'Open folder' }] : []),

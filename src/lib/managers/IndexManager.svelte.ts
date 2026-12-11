@@ -35,7 +35,7 @@ export const indexManager = {
 		if (inFlight) return inFlight;
 
 		const adapter = vaultState.adapter;
-		if (!adapter) throw new Error('No vault is open.');
+		if (!adapter) throw new Error('No workspace is open.');
 
 		indexState.isLoading = true;
 		inFlight = indexVault(adapter)

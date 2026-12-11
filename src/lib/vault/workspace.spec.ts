@@ -168,7 +168,7 @@ describe('vaultManager workspaces', () => {
 		vaultManager.close();
 	});
 
-	it('creates an in-memory Lull folder in a plain browser and the audit runs on it', async () => {
+	it('creates an in-memory workspace in a plain browser and the audit runs on it', async () => {
 		await vaultManager.createWorkspace();
 
 		expect(vaultState).toMatchObject({
@@ -189,7 +189,7 @@ describe('vaultManager workspaces', () => {
 		expect(await vaultManager.defaultWorkspaceDir()).toBeNull();
 	});
 
-	it('marks the sample vault as an Obsidian vault', () => {
+	it('marks the sample workspace as an Obsidian vault', () => {
 		vaultManager.openSample();
 		expect(vaultState).toMatchObject({ status: 'ready', isSample: true, hasObsidian: true });
 	});
@@ -218,11 +218,11 @@ describe('vaultManager workspaces', () => {
 		expect(vaultState.status).toBe('error');
 		expect(vaultState.adapter).toBeNull();
 		expect(vaultState.error).toBe(
-			'This folder is not a Lull folder or an Obsidian vault yet. Create a Lull folder or choose an Obsidian vault.'
+			'This folder is not a Lull workspace or an Obsidian vault yet. Create a workspace or choose an Obsidian vault.'
 		);
 	});
 
-	it('creates the Lull folder in the default place on desktop, then opens it', async () => {
+	it('creates the workspace in the default place on desktop, then opens it', async () => {
 		tauri.on = true;
 		await vaultManager.createWorkspace();
 
@@ -236,7 +236,7 @@ describe('vaultManager workspaces', () => {
 		expect(vaultState.adapter?.root).toBe('/home/me/Lull');
 	});
 
-	it('creates the Lull folder where asked on desktop', async () => {
+	it('creates the workspace where asked on desktop', async () => {
 		tauri.on = true;
 		await vaultManager.createWorkspace('/data/Work');
 

@@ -24,7 +24,7 @@ export const taskState = $state({
 let service: TaskService | null = null;
 
 async function requireService(): Promise<TaskService> {
-	if (!vaultState.adapter) throw new Error('No vault is open.');
+	if (!vaultState.adapter) throw new Error('No workspace is open.');
 	service ??= await TaskService.open(vaultState.adapter);
 	return service;
 }

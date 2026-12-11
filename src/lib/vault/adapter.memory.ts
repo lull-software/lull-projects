@@ -30,7 +30,7 @@ export class MemoryVaultAdapter implements VaultAdapter {
 	private listeners = new Set<(changes: VaultChange[]) => void>();
 	private clock = 1_000;
 
-	constructor(files: Record<string, string> = {}, name = 'Memory Vault') {
+	constructor(files: Record<string, string> = {}, name = 'Memory Workspace') {
 		this.name = name;
 		for (const [path, content] of Object.entries(files)) {
 			assertSafePath(path);
