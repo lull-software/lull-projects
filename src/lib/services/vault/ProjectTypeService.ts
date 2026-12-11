@@ -1,14 +1,3 @@
-/**
- * Discovering project types from the vault's own templates.
- *
- * See `models/ProjectType.ts` for why a type *is* a template note. This reads them: every note in
- * Templater's configured templates folder that claims `categories: [[Projects]]` is a project
- * type, named by its `type:` property and carrying its pipeline in `statuses:`.
- *
- * Read-only. lull-projects never writes a template — those are the user's, edited in Obsidian, expanded
- * by Templater. It only reads what is there, and falls back to a sane default when nothing is.
- */
-
 import { joinPath, noteName, type VaultAdapter } from '$lib/vault/adapter';
 import { getString, getStringList, parseNote } from '$lib/vault/frontmatter';
 import { hasCategory } from '$lib/vault/categories';
@@ -20,7 +9,6 @@ import {
 import { defaultType, DEFAULT_STATUSES, type ProjectType } from '$lib/models/ProjectType';
 import { PROJECT_CATEGORY } from './ProjectService';
 
-/** Where lull-projects looks when Templater is not installed or names no folder. */
 const FALLBACK_TEMPLATES_FOLDER = 'Templates';
 const FALLBACK_PROJECT_TEMPLATE = 'Templates/Project Template.md';
 
@@ -74,12 +62,6 @@ export class ProjectTypeService {
 		return types.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	/**
-	 * The template a new project in `folder` should be made from.
-	 *
-	 * Follows Templater's own resolution — most specific folder wins, `/` is the catch-all — so a
-	 * note lull-projects creates lands on the same template Obsidian would have used.
-	 */
 	templateFor(folder: string): string | null {
 		return templateForFolder(this.templater, folder) ?? null;
 	}

@@ -1,14 +1,3 @@
-/**
- * Just enough Templater to materialise a note from a template.
- *
- * Templater only runs inside Obsidian, so when lull creates a task, project or goal note from a
- * template it has to expand the tags itself. The vault's templates use exactly one construct —
- * `<% tp.date.now("YYYY-MM-DD") %>` — plus the occasional `tp.file.title`, and this covers those.
- *
- * A tag we do not understand is left exactly as it is rather than guessed at or stripped. That is
- * the conservative choice: the tag stays visible in Obsidian, and Templater can still expand it.
- */
-
 export interface TemplateContext {
 	/** The date the note is for. Drives `tp.date.now`. */
 	date: Date;

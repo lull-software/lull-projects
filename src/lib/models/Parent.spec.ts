@@ -43,7 +43,6 @@ categories:
 ---
 `;
 
-/** A KdG note carrying `org:`, which is not a bucket and which lull-projects leaves alone. */
 const ORG_PROJECT = `---
 categories:
   - "[[Projects]]"

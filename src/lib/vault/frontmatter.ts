@@ -426,11 +426,6 @@ function insertAtEnd(lines: string[], entry: string[]): string[] {
 /**
  * Set a single-valued property, keeping whichever YAML shape the note already uses.
  *
- * `setFrontmatterValue(raw, 'status', 'Done')` on a project whose status is a list would rewrite
- * `status:\n  - Idea` as `status: Done`, converting the shape. That is exactly the "tidying" this
- * module exists to refuse: `Projects.base` filters with `status.contains(...)`, and the note's own
- * shape is not this app's to normalise. So a list stays a list of one, and a scalar stays a scalar.
- *
  * Clearing to `null` writes the empty `key:` form, which reads the same either way.
  */
 export function setScalarValue(raw: string, key: string, value: string | null): string {

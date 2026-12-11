@@ -55,7 +55,6 @@ describe('paths', () => {
 	});
 
 	it("allows reading Obsidian's config but refuses to write there", () => {
-		// lull reads Templater's settings to find each project type's template.
 		const templater = '.obsidian/plugins/templater-obsidian/data.json';
 		expect(() => assertSafePath(templater)).not.toThrow();
 		expect(() => assertWritablePath(templater)).toThrow(/not lull's to change/);

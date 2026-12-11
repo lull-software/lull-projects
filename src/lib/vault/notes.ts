@@ -1,12 +1,6 @@
 /**
  * One pass over the vault, bucketed by category.
  *
- * `categories.ts` explains why type comes from `categories:` rather than from a folder. The cost of
- * that is a full-vault walk instead of a cheap `list('Tasks')` — a project can live under
- * `Companies/lull-Software/lull.app/`, so there is no folder to shortcut through. That walk happens
- * **once** and serves every type, rather than once per service: four separate walks over 1300 notes
- * to find four categories would read the same bytes four times.
- *
  * Templates are excluded by name, matching the rule every `.base` in the vault already applies
  * (`!file.name.contains("Template")`).
  */

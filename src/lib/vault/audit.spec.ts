@@ -33,7 +33,6 @@ describe('auditVault', () => {
 					'buckets:\n  - "[[Ferret Media]]"\nprojects:\n  - "[[Marketing Website]]"\n'
 				),
 				'Tasks/Buy milk.md': task('buckets:\n  - "[[Personal]]"\n'),
-				// org: is not a bucket, and not this app's business — never a finding either way.
 				'Notes/Goals/Run.md':
 					'---\ncategories:\n  - "[[Goals]]"\nbuckets:\n  - "[[Personal]]"\norg:\n  - "[[KdG]]"\n---\n'
 			})

@@ -121,14 +121,6 @@ describe.skipIf(!vaultRoot)(`real vault at ${vaultRoot}`, () => {
 		expect(moved).toEqual([]);
 	});
 
-	/**
-	 * A census, not an assertion.
-	 *
-	 * Phase 0 moved lull-projects from "a project is a file in `Projects/`" to "a project is a note that
-	 * says `categories: [[Projects]]`". This prints what that rule actually finds in the real vault,
-	 * so the change can be checked against the vault rather than against a fixture — including the
-	 * notes it finds *nothing* for, like `!lull.app.md`, which has no frontmatter at all.
-	 */
 	it('reports what each category finds, and what it misses', async () => {
 		const notes = await readAll(vaultRoot!);
 		const indexed: IndexedNote[] = notes

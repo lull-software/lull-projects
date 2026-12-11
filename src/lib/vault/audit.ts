@@ -1,19 +1,3 @@
-/**
- * What lull-projects cannot make sense of — reported, never repaired.
- *
- * The vault belongs to the user. Notes are written by hand, over years, in whatever shape made
- * sense at the time, and lull-projects is a lens on that — not an authority over it. So nothing in this
- * module writes. It reads the vault, says plainly what it could not place and why, and leaves every
- * decision where it belongs.
- *
- * That is a deliberate limit, not a missing feature. A sweep that "tidied" 558 notes into this app's
- * preferred shape would be the single most destructive thing this app could do, and it would do it
- * silently, across files no one asked it to touch. An overview costs one screen and loses nothing.
- *
- * lull-projects still writes — a status change, a new task, a parent the user picked. The difference is
- * that every one of those is a thing the user just asked for, on the note they were looking at.
- */
-
 import {
 	bucketsOn,
 	parentViolation,
@@ -58,10 +42,6 @@ export interface AuditOptions {
 	/**
 	 * The folders lull-projects reads its note *types* from — `Projects`, `Tasks`, `Companies`,
 	 * `Notes/Goals`, `Buckets`.
-	 *
-	 * The inbox folder is deliberately not one of these. `_Inbox Notes/` is where Obsidian drops a
-	 * new note before it is anything in particular, so having no category there is the normal state,
-	 * not a problem to report.
 	 */
 	typedFolders: string[];
 	/** Where bucket notes live, so a note there without the `#buckets` tag can be pointed out. */
@@ -71,7 +51,6 @@ export interface AuditOptions {
 /** The tag that makes a note a bucket. */
 const BUCKET_TAG = 'buckets';
 
-/** The categories lull-projects understands, and the parent rule each one follows. */
 const TYPED_CATEGORIES: { category: string; type: ParentedType }[] = [
 	{ category: 'Projects', type: 'project' },
 	{ category: 'Tasks', type: 'task' },
@@ -87,8 +66,6 @@ export function auditVault(index: VaultIndex, options: AuditOptions): Finding[] 
 	);
 
 	for (const note of index.all) {
-		// A note whose YAML does not parse is the only thing here that actually stops lull-projects: it
-		// will read the note, show it, and refuse every write to it until the YAML is valid.
 		if (note.note.hasFrontmatter && note.note.errors.length > 0) {
 			findings.push({
 				kind: 'unparseable-frontmatter',
@@ -199,22 +176,6 @@ function claims(note: IndexedNote, category: string): boolean {
 	return note.categories.some((name) => name.toLowerCase() === wanted);
 }
 
-/**
- * Why an uncategorised note looks like one lull-projects should have been able to see — or null when it
- * does not, which is almost always.
- *
- * The vault has 558 uncategorised notes and nearly all of them are ordinary writing with no
- * business on this page. Two signals survive that filter, and both are narrow on purpose:
- *
- * - it sits **directly in** a typed folder, where every neighbour is a project or a task, or
- * - it is the **main note of its own folder** inside one of those trees — the `!` marker, or a
- *   name matching its folder. `Companies/lull-Software/lull.app/!lull.app.md` is the case that
- *   matters: plainly a project, invisible to lull-projects, and not something to fix behind the user.
- *
- * A *sub-note* is explicitly not a finding. `Projects/Archived/SA Project/Feedback Sprint 1 SA.md`
- * sits under `!SA Project.md` and is supposed to carry no category — flagging all 70-odd of those
- * would bury the two findings that matter.
- */
 function whyItLooksLikeOurs(
 	note: IndexedNote,
 	index: VaultIndex,
@@ -259,16 +220,6 @@ function connectionSummary(note: IndexedNote, type: ParentedType): string {
 	return `It is connected to ${links.join(' and ')}.`;
 }
 
-/**
- * A task whose project sits in one bucket while the task says another — or says none.
- *
- * Not cosmetic: `Tasks.base` finds a bucket's tasks with `buckets.contains(this)`, and lists a task
- * with no bucket under Personal. So a task in a Ferret Media project that names no bucket shows up
- * as personal in the vault's own dashboards, and nowhere on Ferret Media's.
- *
- * A project nobody has put in a bucket asks nothing of its tasks, and a project lull-projects cannot find
- * is not this check's business.
- */
 function bucketMismatch(
 	note: IndexedNote,
 	projectBuckets: Map<string, string | null>
