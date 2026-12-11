@@ -1,33 +1,28 @@
-# Lull
+# Lull Projects
 
-Lull is a desktop workspace for tasks, projects, goals, and habits. It keeps everything as plain markdown notes in a folder on your machine, in a quiet black and silver interface.
+Lull Projects is the Lull app for tasks, projects, goals, and buckets. It is one of Lull's apps. Each app works on its own on a folder of markdown notes or an Obsidian vault. The central Lull app is [`lull-software/lull-app`](https://github.com/lull-software/lull-app).
 
-There is no database and no account. Each task, project, goal, and bucket is a markdown note, and each edit changes only the frontmatter line you asked to change.
+Lull Projects has no database and no account. Each task, project, goal, and bucket is a markdown note, and each edit changes only the frontmatter line you asked to change.
 
 ## Workspaces
 
-Lull opens one of two kinds of folder:
+Lull Projects opens one of two kinds of folder:
 
-- A standalone Lull folder. Lull creates it with a `.lull/` marker folder, starter templates, and one bucket.
-- An Obsidian vault. Lull reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
+- A standalone Lull folder. Lull Projects creates it with a `.lull/` marker folder, starter templates, and one bucket.
+- An Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
 
-[`docs/vault-spec.md`](docs/vault-spec.md) lists every file, folder, and frontmatter field that Lull reads and writes.
+[`docs/vault-spec.md`](docs/vault-spec.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
 
 ## Views
 
 - **Inbox.** Tasks with no do date and no due date.
-- **Today.** Tasks planned for today or overdue, with the habit bar on top when Lull Habits is installed.
+- **Today.** Tasks planned for today or overdue.
 - **Tasks.** All tasks in a list or a board, with filters and inline edits.
 - **Projects.** Projects grouped by phase. The project page shows the stage pipeline from the project type's template.
 - **Goals.** Goals grouped by status.
 - **Buckets.** Sidebar filters that scope every view.
-- **Apps.** Installs local apps from the registry in `static/plugins.json`. Lull Habits installs today. Lull Focus, Lull Assistant, and Lull Node setup are listed as planned.
-
-## Lull Habits
-
-Lull Habits tracks habits as true or false frontmatter properties in your daily notes. When you install it, Lull downloads the `habits` binary from GitHub Releases, checks it against `SHA256SUMS`, and points it at the open workspace. Lull then calls the `habits` CLI and reads its JSON output. Uninstall removes the binary and leaves your notes unchanged.
-
-[`docs/app-registry-spec.md`](docs/app-registry-spec.md) gives the registry schema and the contract that an installable app's binary must follow.
+- **Note health.** Notes that Lull Projects cannot read as you meant them, with a fix for each.
+- **Settings.** The workspace, its folders, the project types, and the keyboard shortcuts.
 
 ## Shortcuts
 
@@ -52,3 +47,5 @@ LULL_VAULT=/path/to/vault npm test   # unit tests and real-vault tests
 npm run check && npm run lint && npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
+
+To release, push a tag `vX.Y.Z` that matches `version` in `src-tauri/tauri.conf.json`. The release workflow builds the desktop installers and attaches them to a draft release.

@@ -7,7 +7,7 @@
  * are organisation, not type: `Projects/TrueFerret (LLC)/` groups projects by company, while
  * `Companies/lull-Software/lull.app/!lull.app.md` is a project living under `Companies/`.
  *
- * So lull-pm reads the category, and treats folders only as the default place to put something new.
+ * So lull-projects reads the category, and treats folders only as the default place to put something new.
  *
  * Links appear in all three shapes `wikilink.ts` documents, and all three are in the real vault:
  *
@@ -29,7 +29,7 @@ export type CategoryName = string;
  *
  * A note with no `categories:` is not an error — plenty of real notes have none, and
  * `Companies/lull-Software/lull.app/!lull.app.md` has no frontmatter at all. They are simply
- * uncategorised, and lull-pm leaves them alone rather than guessing from their folder.
+ * uncategorised, and lull-projects leaves them alone rather than guessing from their folder.
  */
 export function categoryNames(note: ParsedNote): CategoryName[] {
 	return getStringList(note, 'categories').map((value) => asWikilink(value).name);

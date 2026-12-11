@@ -12,7 +12,7 @@
 	const waiting = $derived(inboxTasks(taskState.tasks, uiState.activeBucket).length);
 </script>
 
-<svelte:head><title>Today · Lull</title></svelte:head>
+<svelte:head><title>Today · Lull Projects</title></svelte:head>
 
 <div class="px-10 pt-[52px] pb-10 max-md:px-6 max-md:pt-12 max-md:pb-6">
 	<div

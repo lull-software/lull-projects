@@ -65,7 +65,7 @@ jobs:
         with:
           # The release goes on the pushed tag itself rather than a second, generated one.
           tagName: v__VERSION__
-          releaseName: 'lull-pm v__VERSION__'
+          releaseName: 'Lull Projects v__VERSION__'
           releaseBody: 'See the assets below to download this version.'
           releaseDraft: true
           prerelease: false

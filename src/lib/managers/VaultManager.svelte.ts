@@ -5,7 +5,7 @@ import { createSampleVault } from '$lib/vault/sample';
 import { createStarterWorkspace } from '$lib/vault/workspace';
 import { rememberVault } from '$lib/stores/recentVaults';
 
-const LAST_VAULT_KEY = 'lull-pm.vault.path';
+const LAST_VAULT_KEY = 'lull-projects.vault.path';
 
 const NOT_A_WORKSPACE =
 	'This folder is not a Lull folder or an Obsidian vault yet. Create a Lull folder or choose an Obsidian vault.';

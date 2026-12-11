@@ -2,12 +2,12 @@
 	import { projectTypeState } from '$lib/managers/ProjectTypeManager.svelte';
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
 	import { NAV_PAGES } from '$lib/stores/commands.svelte';
-	import { LULL_CONFIG_PATH, readLullConfig, type LullPmConfig } from '$lib/vault/settings';
+	import { LULL_CONFIG_PATH, readLullConfig, type LullProjectsConfig } from '$lib/vault/settings';
 	import { cn } from '$lib/utils';
 
 	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
 
-	let config = $state<LullPmConfig | null>(null);
+	let config = $state<LullProjectsConfig | null>(null);
 	let configured = $state(false);
 
 	$effect(() => {
@@ -195,7 +195,7 @@
 					<p class="text-[13.5px]">
 						Every task, project, goal, and bucket is a plain markdown note, and every edit changes
 						one frontmatter line. Other apps can share the folder by following docs/vault-spec.md in
-						the Lull repository.
+						the lull-projects repository.
 					</p>
 				</section>
 			</div>

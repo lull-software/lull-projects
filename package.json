@@ -1,9 +1,9 @@
 {
-	"name": "lull-pm",
+	"name": "lull-projects",
 	"private": true,
 	"version": "0.1.0",
 	"type": "module",
-	"description": "Obsidian vault manager with a Linear-style UI and installable lull plugins.",
+	"description": "Lull Projects: tasks, projects, goals and buckets in a folder of markdown notes or an Obsidian vault.",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",

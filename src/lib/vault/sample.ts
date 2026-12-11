@@ -1,5 +1,5 @@
 /**
- * A small stand-in vault, used when lull-pm runs in a plain browser tab with no filesystem to reach.
+ * A small stand-in vault, used when lull-projects runs in a plain browser tab with no filesystem to reach.
  *
  * It mirrors the shape of a real vault — Obsidian config, task/project templates, a `Buckets/`
  * folder of `#buckets`-tagged notes, and projects and tasks pointing at them
@@ -262,7 +262,7 @@ summary: A community-governed virtual country concept.
 ---
 `,
 
-			'Notes/Goals/Ship lull-pm 1.0.md': `---
+			'Notes/Goals/Ship lull-projects 1.0.md': `---
 categories:
   - "[[Goals]]"
 status: In Progress

@@ -2060,7 +2060,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "lull-pm"
+name = "lull-projects"
 version = "0.1.0"
 dependencies = [
  "log",

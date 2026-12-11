@@ -5,7 +5,7 @@
  *     A Goal    sits in one Bucket.
  *     A Task    sits in one Bucket, and optionally in one Project inside that bucket.
  *
- * That is the vault's own shape, not lull-pm's. Every template writes `buckets:` — the Task and
+ * That is the vault's own shape, not this app's. Every template writes `buckets:` — the Task and
  * Default templates write `buckets:` *and* `projects:` side by side — and `Tasks.base` files a task
  * whose `buckets:` is empty under "Personal", while "Org Tasks" finds a bucket's tasks with
  * `buckets.contains(this.asLink())`. A task that named only its project would vanish from its
@@ -13,12 +13,12 @@
  * bucket too, and `setParent` writes both in the same edit.
  *
  * There is no "company" parent. A note becomes a place to put work by being tagged `#buckets` in
- * Obsidian — lull Software, Ferret Media and Personal alike — and that tag is all lull-pm reads.
+ * Obsidian — lull Software, Ferret Media and Personal alike — and that tag is all lull-projects reads.
  *
- * `org:` is not a bucket. lull-pm neither reads nor writes it; notes that still carry it keep it
+ * `org:` is not a bucket. lull-projects neither reads nor writes it; notes that still carry it keep it
  * exactly as they are.
  *
- * Keys hold a list of wikilinks, because that is what `.contains()` expects. lull-pm never writes
+ * Keys hold a list of wikilinks, because that is what `.contains()` expects. lull-projects never writes
  * more than one entry.
  */
 

@@ -8,7 +8,7 @@
  * **A type is a template note.** Templater already decides which template a new note in a given
  * folder gets — the vault has `enable_folder_templates: true` and maps `Projects → Templates/Project
  * Template.md`, `.../Videos → Templates/Youtube Video Template.md`. That mapping is a project-type
- * system in everything but name, so lull-pm reads it rather than keeping a second, divergent list
+ * system in everything but name, so lull-projects reads it rather than keeping a second, divergent list
  * that would drift from the one the user actually edits.
  *
  * The template declares its own pipeline in frontmatter:
@@ -22,7 +22,7 @@
  *     ---
  *
  * `type:` is ordinary frontmatter and is copied into every project made from the template — that is
- * the tag lull-pm reads back to know which pipeline a project is on. `statuses:` is *stripped* from
+ * the tag lull-projects reads back to know which pipeline a project is on. `statuses:` is *stripped* from
  * the created note, so each project carries its type rather than a duplicated copy of the list.
  */
 
@@ -57,7 +57,7 @@ export interface ProjectType {
  */
 export const DEFAULT_STATUSES = ['Idea', 'In Progress', 'On Hold', 'Done'] as const;
 
-/** The type a project with no `type:` is on. Not written to any note — just what lull-pm assumes. */
+/** The type a project with no `type:` is on. Not written to any note — just what lull-projects assumes. */
 export function defaultType(template = ''): ProjectType {
 	return {
 		name: '',

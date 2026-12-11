@@ -1,4 +1,4 @@
-const KEY = 'lull-pm.vault.recent';
+const KEY = 'lull-projects.vault.recent';
 const LIMIT = 6;
 
 export function recentVaults(): string[] {

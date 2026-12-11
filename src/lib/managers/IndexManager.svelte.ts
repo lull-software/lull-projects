@@ -7,7 +7,7 @@
  * the same 1386 files. Done here it is one, and every service reads from the result.
  *
  * The index is a snapshot, not a subscription. It is rebuilt when the vault changes on disk, and
- * after a write lull-pm made itself; in between, callers get the same parsed notes rather than
+ * after a write lull-projects made itself; in between, callers get the same parsed notes rather than
  * re-reading them.
  */
 

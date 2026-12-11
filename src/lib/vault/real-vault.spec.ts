@@ -124,7 +124,7 @@ describe.skipIf(!vaultRoot)(`real vault at ${vaultRoot}`, () => {
 	/**
 	 * A census, not an assertion.
 	 *
-	 * Phase 0 moved lull-pm from "a project is a file in `Projects/`" to "a project is a note that
+	 * Phase 0 moved lull-projects from "a project is a file in `Projects/`" to "a project is a note that
 	 * says `categories: [[Projects]]`". This prints what that rule actually finds in the real vault,
 	 * so the change can be checked against the vault rather than against a fixture — including the
 	 * notes it finds *nothing* for, like `!lull.app.md`, which has no frontmatter at all.
@@ -182,7 +182,7 @@ describe.skipIf(!vaultRoot)(`real vault at ${vaultRoot}`, () => {
 					.slice(0, 8)
 					.map(([name, n]) => `${name} (${n})`)
 					.join(', ')}\n` +
-				`lull-pm's types:\n${lines.join('\n')}\n` +
+				`this app's types:\n${lines.join('\n')}\n` +
 				`  Buckets (#buckets tag): ${indexed
 					.filter((note) => note.tags.includes('buckets'))
 					.map((note) => note.title)
@@ -235,7 +235,7 @@ describe.skipIf(!vaultRoot)(`real vault at ${vaultRoot}`, () => {
 		if (violations.length > 0) {
 			console.warn(
 				`\n${violations.length} of ${checked} note(s) are connected to more than one thing.\n` +
-					`lull-pm shows the most specific and flags the rest; nothing is rewritten:\n  ` +
+					`lull-projects shows the most specific and flags the rest; nothing is rewritten:\n  ` +
 					`${violations.join('\n  ')}\n`
 			);
 		}

@@ -9,7 +9,7 @@
 	const tasks = $derived(taskState.tasks.filter((t) => inBucket(t, uiState.activeBucket)));
 </script>
 
-<svelte:head><title>Tasks · Lull</title></svelte:head>
+<svelte:head><title>Tasks · Lull Projects</title></svelte:head>
 
 <div class="px-10 pt-[52px] pb-10 max-md:px-6 max-md:pt-12 max-md:pb-6">
 	<div

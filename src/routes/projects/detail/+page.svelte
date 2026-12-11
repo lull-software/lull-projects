@@ -76,7 +76,7 @@
 	);
 </script>
 
-<svelte:head><title>{project?.name ?? 'Project'} · Lull</title></svelte:head>
+<svelte:head><title>{project?.name ?? 'Project'} · Lull Projects</title></svelte:head>
 
 {#if project}
 	<div class={column}>

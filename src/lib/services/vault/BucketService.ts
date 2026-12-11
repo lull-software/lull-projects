@@ -4,7 +4,7 @@
  * Same discipline as `TaskService` and `ProjectService`: reads come from the shared vault index —
  * by tag, wherever the note lives — and creating one goes through `createNote`.
  *
- * lull-pm creates the `Buckets/` folder if it has to, because it has to put the note somewhere. It
+ * lull-projects creates the `Buckets/` folder if it has to, because it has to put the note somewhere. It
  * does not write a category note or a `.base` for buckets; those are the user's.
  */
 

@@ -98,7 +98,7 @@ export class ProjectService {
 			: blankProject(today);
 
 		// `statuses:` belongs to the template, not to the notes made from it. The project keeps its
-		// `type:`, which is what lull-pm reads back to find the pipeline — copying the whole list
+		// `type:`, which is what lull-projects reads back to find the pipeline — copying the whole list
 		// into every note would duplicate it and let the copies drift.
 		content = removeFrontmatterKey(content, 'statuses');
 		content = removeFrontmatterKey(content, 'terminal');

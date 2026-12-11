@@ -4,7 +4,7 @@ import { indexVault } from '$lib/vault/notes';
 import { TaskService } from './TaskService';
 
 /**
- * The real vault's Templates/Task Template.md, with lull-pm's `Inbox` status and `do:` property.
+ * The real vault's Templates/Task Template.md, with this app's `Inbox` status and `do:` property.
  */
 const TEMPLATE = `---
 categories:
@@ -28,7 +28,7 @@ done:
 
 /**
  * A real task note from the vault, with `status: Todo` renamed to `Unstarted` and its bucket in
- * `buckets:`. It still has the `## Why` section older tasks carry; lull-pm leaves that alone.
+ * `buckets:`. It still has the `## Why` section older tasks carry; lull-projects leaves that alone.
  */
 const REAL_TASK = `---
 categories:

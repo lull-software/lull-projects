@@ -5,7 +5,7 @@
  * Templater's configured templates folder that claims `categories: [[Projects]]` is a project
  * type, named by its `type:` property and carrying its pipeline in `statuses:`.
  *
- * Read-only. lull-pm never writes a template — those are the user's, edited in Obsidian, expanded
+ * Read-only. lull-projects never writes a template — those are the user's, edited in Obsidian, expanded
  * by Templater. It only reads what is there, and falls back to a sane default when nothing is.
  */
 
@@ -20,7 +20,7 @@ import {
 import { defaultType, DEFAULT_STATUSES, type ProjectType } from '$lib/models/ProjectType';
 import { PROJECT_CATEGORY } from './ProjectService';
 
-/** Where lull-pm looks when Templater is not installed or names no folder. */
+/** Where lull-projects looks when Templater is not installed or names no folder. */
 const FALLBACK_TEMPLATES_FOLDER = 'Templates';
 const FALLBACK_PROJECT_TEMPLATE = 'Templates/Project Template.md';
 
@@ -78,7 +78,7 @@ export class ProjectTypeService {
 	 * The template a new project in `folder` should be made from.
 	 *
 	 * Follows Templater's own resolution — most specific folder wins, `/` is the catch-all — so a
-	 * note lull-pm creates lands on the same template Obsidian would have used.
+	 * note lull-projects creates lands on the same template Obsidian would have used.
 	 */
 	templateFor(folder: string): string | null {
 		return templateForFolder(this.templater, folder) ?? null;

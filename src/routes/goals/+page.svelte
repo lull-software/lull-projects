@@ -50,7 +50,7 @@
 		'h-11 max-w-full min-w-0 truncate rounded-[2px] px-2.5 text-[13.5px] text-[#9A9DA4] hover:bg-[#1B1C1F] hover:text-[#E6E7EA]';
 </script>
 
-<svelte:head><title>Goals · Lull</title></svelte:head>
+<svelte:head><title>Goals · Lull Projects</title></svelte:head>
 
 <div
 	class="mx-auto flex w-full max-w-[760px] flex-col gap-10 px-10 pt-[52px] pb-10 max-md:gap-7 max-md:px-6 max-md:pt-12 max-md:pb-6"

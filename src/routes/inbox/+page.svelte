@@ -9,7 +9,7 @@
 	const tasks = $derived(inboxTasks(taskState.tasks, uiState.activeBucket));
 </script>
 
-<svelte:head><title>Inbox · Lull</title></svelte:head>
+<svelte:head><title>Inbox · Lull Projects</title></svelte:head>
 
 <div class="px-10 pt-[52px] pb-10 max-md:px-6 max-md:pt-12 max-md:pb-6">
 	<div

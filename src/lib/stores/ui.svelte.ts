@@ -8,7 +8,7 @@ export type ViewMode = 'list' | 'board';
 export const MOD_KEY =
 	typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
-const VIEW_MODE_KEY = 'lull-pm.view-mode';
+const VIEW_MODE_KEY = 'lull-projects.view-mode';
 
 function storedViewMode(): ViewMode {
 	try {

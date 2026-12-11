@@ -429,7 +429,7 @@ function insertAtEnd(lines: string[], entry: string[]): string[] {
  * `setFrontmatterValue(raw, 'status', 'Done')` on a project whose status is a list would rewrite
  * `status:\n  - Idea` as `status: Done`, converting the shape. That is exactly the "tidying" this
  * module exists to refuse: `Projects.base` filters with `status.contains(...)`, and the note's own
- * shape is not lull-pm's to normalise. So a list stays a list of one, and a scalar stays a scalar.
+ * shape is not this app's to normalise. So a list stays a list of one, and a scalar stays a scalar.
  *
  * Clearing to `null` writes the empty `key:` form, which reads the same either way.
  */
