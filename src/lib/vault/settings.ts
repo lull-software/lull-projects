@@ -121,16 +121,6 @@ export async function readLullConfig(adapter: VaultAdapter): Promise<LullProject
 	};
 }
 
-export async function writeLullConfig(
-	adapter: VaultAdapter,
-	config: LullProjectsConfig
-): Promise<void> {
-	await adapter.mkdir('.lull');
-	const existing = (await readJson<Record<string, unknown>>(adapter, LULL_CONFIG_PATH)) ?? {};
-	const merged = { ...existing, folders: config.folders };
-	await adapter.write(LULL_CONFIG_PATH, `${JSON.stringify(merged, null, '\t')}\n`);
-}
-
 /* -------------------------------------------------------------------------- */
 
 async function readJson<T>(adapter: VaultAdapter, path: string): Promise<T | null> {

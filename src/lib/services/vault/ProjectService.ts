@@ -40,6 +40,8 @@ export interface CreateProjectOptions {
 /** The category a project note claims. */
 export const PROJECT_CATEGORY = 'Projects';
 
+const TEMPLATE_ONLY_KEYS = ['statuses', 'terminal'];
+
 export class ProjectService {
 	private constructor(
 		private readonly adapter: VaultAdapter,
@@ -97,8 +99,7 @@ export class ProjectService {
 			? applyTemplate(template, { date: today, title: name })
 			: blankProject(today);
 
-		content = removeFrontmatterKey(content, 'statuses');
-		content = removeFrontmatterKey(content, 'terminal');
+		for (const key of TEMPLATE_ONLY_KEYS) content = removeFrontmatterKey(content, key);
 
 		const edits: Record<string, FrontmatterValue> = {};
 		if (options.status) edits.status = options.status;
