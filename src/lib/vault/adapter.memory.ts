@@ -57,9 +57,17 @@ export class MemoryVaultAdapter implements VaultAdapter {
 		this.emit([{ kind: existed ? 'modified' : 'created', path }]);
 	}
 
+	hasDirectory(folder: string): boolean {
+		const prefix = `${folder.replace(/\/$/, '')}/`;
+		for (const key of this.files.keys()) {
+			if (key.startsWith(prefix)) return true;
+		}
+		return false;
+	}
+
 	async exists(path: string): Promise<boolean> {
 		assertSafePath(path);
-		return this.files.has(path);
+		return this.files.has(path) || this.hasDirectory(path);
 	}
 
 	async stat(path: string) {

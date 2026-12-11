@@ -1,6 +1,6 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-	"productName": "lull-pm",
+	"productName": "Lull",
 	"version": "0.1.0",
 	"identifier": "software.lull.pm",
 	"build": {
@@ -12,7 +12,7 @@
 	"app": {
 		"windows": [
 			{
-				"title": "lull-pm",
+				"title": "Lull",
 				"width": 1100,
 				"height": 760,
 				"minWidth": 480,
