@@ -8,7 +8,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
-const CONFIG_PATH: &str = ".lull/config.json";
+pub(crate) const CONFIG_PATH: &str = ".lull/config.json";
 
 const FOLDERS: [&str; 7] = [
     "Tasks",

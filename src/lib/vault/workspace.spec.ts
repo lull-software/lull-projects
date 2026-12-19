@@ -13,7 +13,8 @@ import { createStarterWorkspace } from './workspace';
 const tauri = vi.hoisted(() => ({
 	on: false,
 	disk: new Set<string>(),
-	calls: [] as { command: string; args: unknown }[]
+	calls: [] as { command: string; args: unknown }[],
+	tasksIn: null as string | null
 }));
 
 vi.mock('$lib/vault/adapter.tauri', async (importOriginal) => ({
@@ -28,6 +29,10 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 vi.mock('@tauri-apps/api/core', () => ({
 	invoke: async (command: string, args?: { path?: string }) => {
 		tauri.calls.push({ command, args });
+		if (command === 'tasks_home') {
+			const vault = tauri.tasksIn;
+			return { path: vault ?? args!.path, vault: vault && 'Notes' };
+		}
 		if (command === 'default_workspace_dir') return '/home/me/Lull';
 		if (command === 'create_workspace') {
 			tauri.disk.add(`${args!.path}/.lull`);
@@ -35,6 +40,8 @@ vi.mock('@tauri-apps/api/core', () => ({
 		}
 	}
 }));
+
+const done = () => tauri.calls.filter((call) => call.command !== 'tasks_home');
 
 const TODAY = new Date(2026, 11, 6);
 const PERSONAL = { kind: 'bucket', name: 'Personal' } as const;
@@ -164,6 +171,7 @@ describe('vaultManager workspaces', () => {
 	beforeEach(() => {
 		tauri.on = false;
 		tauri.disk.clear();
+		tauri.tasksIn = null;
 		tauri.calls = [];
 		vaultManager.close();
 	});
@@ -226,12 +234,12 @@ describe('vaultManager workspaces', () => {
 		tauri.on = true;
 		await vaultManager.createWorkspace();
 
-		expect(tauri.calls.map((c) => c.command)).toEqual([
+		expect(done().map((c) => c.command)).toEqual([
 			'default_workspace_dir',
 			'create_workspace',
 			'allow_vault'
 		]);
-		expect(tauri.calls[1].args).toEqual({ path: '/home/me/Lull' });
+		expect(done()[1].args).toEqual({ path: '/home/me/Lull' });
 		expect(vaultState).toMatchObject({ status: 'ready', isSample: false, hasObsidian: false });
 		expect(vaultState.adapter?.root).toBe('/home/me/Lull');
 	});
@@ -240,8 +248,37 @@ describe('vaultManager workspaces', () => {
 		tauri.on = true;
 		await vaultManager.createWorkspace('/data/Work');
 
-		expect(tauri.calls[0]).toEqual({ command: 'create_workspace', args: { path: '/data/Work' } });
+		expect(done()[0]).toEqual({ command: 'create_workspace', args: { path: '/data/Work' } });
 		expect(vaultState.adapter?.root).toBe('/data/Work');
+	});
+
+	it('opens the Obsidian vault that the workspace keeps tasks in, and follows a change', async () => {
+		tauri.on = true;
+		tauri.disk.add('/home/me/Lull/.lull').add('/home/me/Notes/.obsidian');
+		tauri.tasksIn = '/home/me/Notes';
+		await vaultManager.openPath('/home/me/Lull');
+
+		expect(vaultState).toMatchObject({ status: 'ready', workspace: '/home/me/Lull' });
+		expect(vaultState.adapter?.root).toBe('/home/me/Notes');
+		expect(vaultState.hasObsidian).toBe(true);
+
+		const before = vaultState.adapter;
+		await vaultManager.followTasks();
+		expect(vaultState.adapter).toBe(before);
+
+		tauri.tasksIn = null;
+		await vaultManager.followTasks();
+		expect(vaultState.adapter?.root).toBe('/home/me/Lull');
+	});
+
+	it('adds no starter notes to a workspace that keeps tasks in Obsidian', async () => {
+		tauri.on = true;
+		tauri.disk.add('/home/me/Notes/.obsidian');
+		tauri.tasksIn = '/home/me/Notes';
+		await vaultManager.createWorkspace();
+
+		expect(tauri.calls.map((call) => call.command)).not.toContain('create_workspace');
+		expect(vaultState.adapter?.root).toBe('/home/me/Notes');
 	});
 
 	it('opens the workspace folder in the file manager on desktop', async () => {
