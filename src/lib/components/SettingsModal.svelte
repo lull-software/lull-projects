@@ -3,6 +3,7 @@
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
 	import { NAV_PAGES } from '$lib/stores/commands.svelte';
 	import { LULL_CONFIG_PATH, readLullConfig, type LullProjectsConfig } from '$lib/vault/settings';
+	import { vaultLabel } from '$lib/stores/recentVaults';
 	import { cn } from '$lib/utils';
 
 	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
@@ -59,9 +60,11 @@
 	const workspaceKind = $derived(
 		vaultState.isSample
 			? 'Sample workspace held in browser memory. Nothing is written to disk.'
-			: vaultState.hasObsidian
-				? 'Obsidian vault. Lull reads some Obsidian settings and writes none of them.'
-				: 'Standalone workspace. Open it in Obsidian later and both apps share the same notes.'
+			: vaultState.workspace && vaultState.workspace !== vaultState.adapter?.root
+				? `The workspace ${vaultLabel(vaultState.workspace)} keeps tasks and projects in this Obsidian vault. Change it in Lull, in Settings under Where things go.`
+				: vaultState.hasObsidian
+					? 'Obsidian vault. Lull reads some Obsidian settings and writes none of them.'
+					: 'Standalone workspace. Open it in Obsidian later and both apps share the same notes.'
 	);
 
 	const heading = 'text-[13px] text-[#7E8189]';

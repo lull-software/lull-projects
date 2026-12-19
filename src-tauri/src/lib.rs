@@ -1,3 +1,4 @@
+mod places;
 mod workspace;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -8,6 +9,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(workspace::ActiveWorkspace::default())
         .invoke_handler(tauri::generate_handler![
+            places::tasks_home,
             workspace::allow_vault,
             workspace::default_workspace_dir,
             workspace::create_workspace,
