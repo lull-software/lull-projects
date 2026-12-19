@@ -34,10 +34,10 @@ struct ListedVault {
 #[derive(Debug, PartialEq, Serialize)]
 pub struct TasksHome {
     path: PathBuf,
-    vault: Option<String>,
+    pub(crate) vault: Option<String>,
 }
 
-fn home_of(workspace: &Path, lists: &[PathBuf]) -> Result<TasksHome, String> {
+pub(crate) fn home_of(workspace: &Path, lists: &[PathBuf]) -> Result<TasksHome, String> {
     let connection = fs::read_to_string(workspace.join(CONFIG_PATH))
         .ok()
         .and_then(|text| serde_json::from_str::<Config>(&text).ok())
@@ -75,13 +75,10 @@ fn home_of(workspace: &Path, lists: &[PathBuf]) -> Result<TasksHome, String> {
     }
 }
 
-/// Where the workspace keeps tasks, projects, goals, and buckets: in itself, or in the Obsidian
-/// vault that the user chose in Lull.
-#[tauri::command(async)]
-pub fn tasks_home(app: AppHandle, path: PathBuf) -> Result<TasksHome, String> {
+pub(crate) fn obsidian_lists(app: &AppHandle) -> Vec<PathBuf> {
     let paths = app.path();
     let home = |below: &str| paths.home_dir().ok().map(|home| home.join(below));
-    let lists: Vec<PathBuf> = [
+    [
         paths.config_dir().ok(),
         home(".var/app/md.obsidian.Obsidian/config"),
         home("snap/obsidian/current/.config"),
@@ -89,8 +86,14 @@ pub fn tasks_home(app: AppHandle, path: PathBuf) -> Result<TasksHome, String> {
     .into_iter()
     .flatten()
     .map(|dir| dir.join("obsidian/obsidian.json"))
-    .collect();
-    home_of(&path, &lists)
+    .collect()
+}
+
+/// Where the workspace keeps tasks, projects, goals, and buckets: in itself, or in the Obsidian
+/// vault that the user chose in Lull.
+#[tauri::command(async)]
+pub fn tasks_home(app: AppHandle, path: PathBuf) -> Result<TasksHome, String> {
+    home_of(&path, &obsidian_lists(&app))
 }
 
 #[cfg(test)]

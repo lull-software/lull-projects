@@ -35,6 +35,7 @@
 
 		untrack(() => {
 			uiState.pickerOpen = false;
+			uiState.naming = false;
 			void loadVaultData();
 		});
 
@@ -64,7 +65,9 @@
 	function onkeydown(event: KeyboardEvent) {
 		if (event.defaultPrevented) return;
 		if (showPicker) {
-			if (event.key === 'Escape' && vaultState.status === 'ready') uiState.pickerOpen = false;
+			if (event.key !== 'Escape') return;
+			if (uiState.naming) uiState.naming = false;
+			else if (vaultState.status === 'ready') uiState.pickerOpen = false;
 			return;
 		}
 		const target = event.target as HTMLElement | null;

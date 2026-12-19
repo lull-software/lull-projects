@@ -7,7 +7,7 @@
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
 	import { NAV_PAGES, refreshVaultData } from '$lib/stores/commands.svelte';
 	import { activeTasks, inboxTasks, todayTasks, todayYMD } from '$lib/stores/taskFilters';
-	import { MOD_KEY, openPalette, toggleBucket, uiState } from '$lib/stores/ui.svelte';
+	import { MOD_KEY, openPalette, openPicker, toggleBucket, uiState } from '$lib/stores/ui.svelte';
 	import { isTauri } from '$lib/vault/adapter.tauri';
 	import { cn } from '$lib/utils';
 	import LullMark from './LullMark.svelte';
@@ -39,8 +39,8 @@
 
 	function onWorkspaceMenu(id: string) {
 		uiState.sidebarOpen = false;
-		if (id === 'switch') uiState.pickerOpen = true;
-		else if (id === 'create') void vaultManager.createWorkspace();
+		if (id === 'switch') openPicker();
+		else if (id === 'create') openPicker(true);
 		else if (id === 'reload') void refreshVaultData();
 		else if (id === 'settings') uiState.settingsOpen = true;
 		else if (id === 'folder') void vaultManager.openFolder();

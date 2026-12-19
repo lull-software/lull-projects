@@ -24,6 +24,7 @@ import {
 	moveFocus,
 	openCreate,
 	openPalette,
+	openPicker,
 	resetView,
 	statusLabel,
 	targetPaths,
@@ -223,13 +224,13 @@ export function paletteCommands(): Command[] {
 			id: 'workspace:switch',
 			group,
 			label: 'Switch workspace',
-			run: () => (uiState.pickerOpen = true)
+			run: () => openPicker()
 		},
 		{
 			id: 'workspace:create',
 			group,
 			label: 'Create a workspace',
-			run: () => vaultManager.createWorkspace()
+			run: () => openPicker(true)
 		},
 		{ id: 'workspace:reload', group, label: 'Reload workspace', run: refreshVaultData }
 	];
