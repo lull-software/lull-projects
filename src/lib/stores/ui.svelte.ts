@@ -39,8 +39,15 @@ export const uiState = $state({
 	activeProjectParent: null as Parent | null,
 	healthOpen: false,
 	settingsOpen: false,
-	pickerOpen: false
+	pickerOpen: false,
+	naming: false
 });
+
+/** Opens the workspace picker, with `naming` at the name of a new workspace. */
+export function openPicker(naming = false): void {
+	uiState.naming = naming;
+	uiState.pickerOpen = true;
+}
 
 export function setViewMode(mode: ViewMode): void {
 	uiState.viewMode = mode;

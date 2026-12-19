@@ -8,7 +8,7 @@ Lull Projects has no database and no account. Each task, project, goal, and buck
 
 A Lull workspace is a folder. Lull Projects opens one in either of two ways:
 
-- Create a workspace. Lull Projects adds a `.lull/` marker folder, starter templates, and one bucket.
+- Create a workspace. It asks for a name and makes the folder `~/lull/<name>`, such as `~/lull/Business` for your business. Lull Projects adds a `.lull/` marker folder, starter templates, and one bucket.
 - Open an existing folder, such as an Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
 
 You can keep tasks and projects in an Obsidian vault next to your workspace. Choose it in Lull, in Settings under **Where things go**. Lull Projects then opens the tasks in that vault, and follows when you change the choice.

@@ -8,6 +8,8 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
+use crate::places::{home_of, obsidian_lists};
+
 pub(crate) const CONFIG_PATH: &str = ".lull/config.json";
 
 const FOLDERS: [&str; 7] = [
@@ -91,15 +93,6 @@ impl ActiveWorkspace {
     }
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WorkspaceInfo {
-    path: String,
-    name: String,
-    has_obsidian: bool,
-    created: bool,
-}
-
 fn grant(app: &AppHandle, active: &ActiveWorkspace, root: &Path) -> Result<(), String> {
     let shown = root.display();
     let scope = app.fs_scope();
@@ -146,19 +139,64 @@ pub fn allow_vault(
     grant(&app, &active, &root)
 }
 
-#[tauri::command]
-pub fn default_workspace_dir(app: AppHandle) -> Result<String, String> {
-    let paths = app.path();
-    default_dir(paths.document_dir().ok(), paths.home_dir().ok())
-        .map(|dir| dir.display().to_string())
+const WORKSPACES: &str = "lull";
+
+#[derive(Serialize)]
+pub struct Workspaces {
+    dir: PathBuf,
+    found: Vec<PathBuf>,
 }
 
-fn default_dir(documents: Option<PathBuf>, home: Option<PathBuf>) -> Result<PathBuf, String> {
-    documents
-        .filter(|dir| dir.is_dir())
-        .or(home)
-        .map(|dir| dir.join("Lull"))
-        .ok_or_else(|| "Could not find your Documents or home folder".to_owned())
+fn workspaces_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path()
+        .home_dir()
+        .map(|home| home.join(WORKSPACES))
+        .map_err(|e| format!("Could not find your home folder: {e}"))
+}
+
+fn workspaces_in(dir: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<PathBuf> = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.join(".lull").is_dir() || path.join(".obsidian").is_dir())
+        .collect();
+    found.sort_by_key(|path| path.to_string_lossy().to_lowercase());
+    found
+}
+
+/// The folder for a workspace called `name`. Names that differ only in case share one folder, as
+/// they do on macOS and Windows.
+fn workspace_path(dir: &Path, name: &str) -> Result<PathBuf, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("Give the workspace a name".to_owned());
+    }
+    if name.starts_with('.')
+        || name.ends_with('.')
+        || name.contains(|c: char| c.is_control() || r#"/\:*?"<>|"#.contains(c))
+    {
+        return Err(
+            r#"A name can't start or end with a dot, or have any of these: / \ : * ? " < > |"#
+                .to_owned(),
+        );
+    }
+    let taken = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .find(|entry| entry.file_name().to_string_lossy().to_lowercase() == name.to_lowercase());
+    Ok(taken.map_or_else(|| dir.join(name), |entry| entry.path()))
+}
+
+#[tauri::command(async)]
+pub fn workspaces(app: AppHandle) -> Result<Workspaces, String> {
+    let dir = workspaces_dir(&app)?;
+    Ok(Workspaces {
+        found: workspaces_in(&dir),
+        dir,
+    })
 }
 
 fn scaffold(root: &Path) -> Result<bool, String> {
@@ -192,27 +230,19 @@ fn scaffold(root: &Path) -> Result<bool, String> {
     Ok(created)
 }
 
-#[tauri::command(async)]
-pub fn create_workspace(
-    app: AppHandle,
-    active: State<'_, ActiveWorkspace>,
-    path: String,
-) -> Result<WorkspaceInfo, String> {
-    let root = PathBuf::from(&path);
-    if !root.is_absolute() {
-        return Err(format!("{path} is not a full folder path"));
+/// A workspace that keeps tasks in an Obsidian vault gets no starter notes, because the vault has
+/// its own.
+fn create(dir: &Path, name: &str, vaults: &[PathBuf]) -> Result<PathBuf, String> {
+    let root = workspace_path(dir, name)?;
+    if home_of(&root, vaults)?.vault.is_none() {
+        scaffold(&root)?;
     }
-    let created = scaffold(&root)?;
-    grant(&app, &active, &root)?;
-    Ok(WorkspaceInfo {
-        name: root
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_else(|| path.clone()),
-        has_obsidian: root.join(".obsidian").is_dir(),
-        path,
-        created,
-    })
+    Ok(root)
+}
+
+#[tauri::command(async)]
+pub fn create_workspace(app: AppHandle, name: String) -> Result<PathBuf, String> {
+    create(&workspaces_dir(&app)?, &name, &obsidian_lists(&app))
 }
 
 /// Canonicalizes `path` and refuses anything outside `root`, including symlinks and `..`.
@@ -246,6 +276,7 @@ pub fn open_workspace_folder(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn read(root: &Path, relative: &str) -> String {
         fs::read_to_string(root.join(relative)).unwrap()
@@ -395,21 +426,56 @@ mod tests {
     }
 
     #[test]
-    fn the_default_workspace_goes_in_documents_when_it_exists() {
+    fn a_workspace_is_a_folder_with_its_name() {
         let dir = tempfile::tempdir().unwrap();
-        let documents = dir.path().join("Documents");
-        let home = dir.path().join("home");
-        fs::create_dir(&documents).unwrap();
+        let lull = dir.path().join("lull");
+        assert_eq!(
+            workspace_path(&lull, " Business "),
+            Ok(lull.join("Business"))
+        );
+        scaffold(&lull.join("Business")).unwrap();
+        assert_eq!(workspace_path(&lull, "BUSINESS"), Ok(lull.join("Business")));
+        for name in ["", "  ", ".hidden", "..", "a/b", r"a\b", "what?", "a\nb"] {
+            assert!(workspace_path(&lull, name).is_err(), "{name}");
+        }
+    }
 
-        assert_eq!(
-            default_dir(Some(documents.clone()), Some(home.clone())),
-            Ok(documents.join("Lull"))
-        );
-        assert_eq!(
-            default_dir(Some(dir.path().join("Missing")), Some(home.clone())),
-            Ok(home.join("Lull"))
-        );
-        assert_eq!(default_dir(None, Some(home.clone())), Ok(home.join("Lull")));
-        assert!(default_dir(None, None).is_err());
+    #[test]
+    fn workspaces_are_the_lull_and_obsidian_folders_by_name() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(workspaces_in(&dir.path().join("missing")).is_empty());
+        scaffold(&dir.path().join("Business")).unwrap();
+        scaffold(&dir.path().join("Personal")).unwrap();
+        fs::create_dir_all(dir.path().join("Vault/.obsidian")).unwrap();
+        fs::create_dir(dir.path().join("Downloads")).unwrap();
+        fs::write(dir.path().join("note.md"), "").unwrap();
+        let expected = ["Business", "Personal", "Vault"].map(|name| dir.path().join(name));
+        assert_eq!(workspaces_in(dir.path()), expected);
+    }
+    #[test]
+    fn a_workspace_with_its_tasks_in_obsidian_gets_no_starter_notes() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("lull/Personal");
+        fs::create_dir_all(root.join(".lull")).unwrap();
+        let config = r#"{"obsidian":{"vault":"Notes","keeps":["tasks"]}}"#;
+        fs::write(root.join(CONFIG_PATH), config).unwrap();
+        let vault = dir.path().join("Notes");
+        fs::create_dir_all(vault.join(".obsidian")).unwrap();
+        let list = dir.path().join("obsidian.json");
+        fs::write(
+            &list,
+            json!({ "vaults": { "a": { "path": vault } } }).to_string(),
+        )
+        .unwrap();
+
+        let lull = dir.path().join("lull");
+        assert_eq!(create(&lull, "Personal", &[list]), Ok(root.clone()));
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+
+        assert!(create(&lull, "Personal", &[])
+            .unwrap_err()
+            .contains("not on this device"));
+        let other = create(&lull, "Business", &[]).unwrap();
+        assert!(other.join("Buckets/Personal.md").is_file());
     }
 }

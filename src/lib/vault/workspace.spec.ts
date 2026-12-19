@@ -27,16 +27,17 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 }));
 
 vi.mock('@tauri-apps/api/core', () => ({
-	invoke: async (command: string, args?: { path?: string }) => {
+	invoke: async (command: string, args?: { path?: string; name?: string }) => {
 		tauri.calls.push({ command, args });
 		if (command === 'tasks_home') {
 			const vault = tauri.tasksIn;
 			return { path: vault ?? args!.path, vault: vault && 'Notes' };
 		}
-		if (command === 'default_workspace_dir') return '/home/me/Lull';
 		if (command === 'create_workspace') {
-			tauri.disk.add(`${args!.path}/.lull`);
-			return { path: args!.path, hasObsidian: false };
+			if (args!.name === '..') throw "A name can't start or end with a dot";
+			const path = `/home/me/lull/${args!.name}`;
+			tauri.disk.add(`${path}/.lull`);
+			return path;
 		}
 	}
 }));
@@ -177,7 +178,7 @@ describe('vaultManager workspaces', () => {
 	});
 
 	it('creates an in-memory workspace in a plain browser and the audit runs on it', async () => {
-		await vaultManager.createWorkspace();
+		await vaultManager.createWorkspace('Business');
 
 		expect(vaultState).toMatchObject({
 			status: 'ready',
@@ -185,16 +186,12 @@ describe('vaultManager workspaces', () => {
 			hasObsidian: false,
 			error: null
 		});
-		expect(vaultState.adapter?.name).toBe('Lull');
+		expect(vaultState.adapter?.name).toBe('Business');
 		expect(await vaultState.adapter?.exists('.lull/config.json')).toBe(true);
 
 		await auditManager.run();
 		expect(auditState).toMatchObject({ error: null, findings: [], notesChecked: 1 });
 		expect(tauri.calls).toEqual([]);
-	});
-
-	it('has no default folder in a plain browser', async () => {
-		expect(await vaultManager.defaultWorkspaceDir()).toBeNull();
 	});
 
 	it('marks the sample workspace as an Obsidian vault', () => {
@@ -230,26 +227,25 @@ describe('vaultManager workspaces', () => {
 		);
 	});
 
-	it('creates the workspace in the default place on desktop, then opens it', async () => {
+	it('creates the workspace by name on desktop, then opens it', async () => {
 		tauri.on = true;
-		await vaultManager.createWorkspace();
+		await vaultManager.createWorkspace('Business');
 
-		expect(done().map((c) => c.command)).toEqual([
-			'default_workspace_dir',
-			'create_workspace',
-			'allow_vault'
+		expect(done()).toEqual([
+			{ command: 'create_workspace', args: { name: 'Business' } },
+			{ command: 'allow_vault', args: { path: '/home/me/lull/Business' } }
 		]);
-		expect(done()[1].args).toEqual({ path: '/home/me/Lull' });
 		expect(vaultState).toMatchObject({ status: 'ready', isSample: false, hasObsidian: false });
-		expect(vaultState.adapter?.root).toBe('/home/me/Lull');
+		expect(vaultState.adapter?.root).toBe('/home/me/lull/Business');
 	});
 
-	it('creates the workspace where asked on desktop', async () => {
+	it('keeps the open workspace when a new name cannot be used', async () => {
 		tauri.on = true;
-		await vaultManager.createWorkspace('/data/Work');
+		await vaultManager.createWorkspace('Personal');
+		await expect(vaultManager.createWorkspace('..')).rejects.toContain('dot');
 
-		expect(done()[0]).toEqual({ command: 'create_workspace', args: { path: '/data/Work' } });
-		expect(vaultState.adapter?.root).toBe('/data/Work');
+		expect(vaultState.status).toBe('ready');
+		expect(vaultState.adapter?.root).toBe('/home/me/lull/Personal');
 	});
 
 	it('opens the Obsidian vault that the workspace keeps tasks in, and follows a change', async () => {
@@ -269,16 +265,6 @@ describe('vaultManager workspaces', () => {
 		tauri.tasksIn = null;
 		await vaultManager.followTasks();
 		expect(vaultState.adapter?.root).toBe('/home/me/Lull');
-	});
-
-	it('adds no starter notes to a workspace that keeps tasks in Obsidian', async () => {
-		tauri.on = true;
-		tauri.disk.add('/home/me/Notes/.obsidian');
-		tauri.tasksIn = '/home/me/Notes';
-		await vaultManager.createWorkspace();
-
-		expect(tauri.calls.map((call) => call.command)).not.toContain('create_workspace');
-		expect(vaultState.adapter?.root).toBe('/home/me/Notes');
 	});
 
 	it('opens the workspace folder in the file manager on desktop', async () => {

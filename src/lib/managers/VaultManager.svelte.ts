@@ -12,9 +12,9 @@ const NOT_A_WORKSPACE =
 
 export type VaultStatus = 'idle' | 'opening' | 'ready' | 'error';
 
-export interface WorkspaceInfo {
-	path: string;
-	hasObsidian: boolean;
+export interface Workspaces {
+	dir: string;
+	found: string[];
 }
 
 interface TasksHome {
@@ -109,32 +109,21 @@ export const vaultManager = {
 		opened(adapter, true, adapter.hasDirectory('.obsidian'));
 	},
 
-	async defaultWorkspaceDir(): Promise<string | null> {
+	/** The folder that holds the workspaces, and the ones already in it. */
+	async workspaces(): Promise<Workspaces | null> {
 		if (!isTauri()) return null;
 		const { invoke } = await import('@tauri-apps/api/core');
-		return invoke<string>('default_workspace_dir');
+		return invoke<Workspaces>('workspaces');
 	},
 
-	async createWorkspace(path?: string): Promise<void> {
+	/** Throws when the name can't be used, and leaves the open workspace open. */
+	async createWorkspace(name: string): Promise<void> {
 		if (!isTauri()) {
-			opened(createStarterWorkspace('Lull'), false, false);
+			opened(createStarterWorkspace(name), false, false);
 			return;
 		}
-
-		try {
-			const target =
-				path ??
-				(await this.defaultWorkspaceDir()) ??
-				(await chooseFolder('Choose where to create your workspace'));
-			if (!target) return;
-			if ((await tasksHome(target)).vault) return await this.openPath(target);
-
-			const { invoke } = await import('@tauri-apps/api/core');
-			const info = await invoke<WorkspaceInfo>('create_workspace', { path: target });
-			await this.openPath(info.path);
-		} catch (error) {
-			failed(error);
-		}
+		const { invoke } = await import('@tauri-apps/api/core');
+		await this.openPath(await invoke<string>('create_workspace', { name }));
 	},
 
 	async openFolder(): Promise<void> {

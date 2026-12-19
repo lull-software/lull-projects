@@ -11,7 +11,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             places::tasks_home,
             workspace::allow_vault,
-            workspace::default_workspace_dir,
+            workspace::workspaces,
             workspace::create_workspace,
             workspace::open_workspace_folder
         ])
