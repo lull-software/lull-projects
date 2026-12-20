@@ -22,7 +22,7 @@ export const indexManager = {
 		if (inFlight) return inFlight;
 
 		const adapter = vaultState.adapter;
-		if (!adapter) throw new Error('No workspace is open.');
+		if (!adapter) throw new Error('No Lull database is open.');
 
 		indexState.isLoading = true;
 		inFlight = indexVault(adapter)

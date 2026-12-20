@@ -1,3 +1,4 @@
+mod database;
 mod workspace;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -9,8 +10,9 @@ pub fn run() {
         .manage(workspace::ActiveWorkspace::default())
         .invoke_handler(tauri::generate_handler![
             workspace::allow_vault,
-            workspace::workspaces,
-            workspace::create_workspace,
+            database::database,
+            database::database_start,
+            database::database_use,
             workspace::open_workspace_folder
         ])
         .setup(|app| {

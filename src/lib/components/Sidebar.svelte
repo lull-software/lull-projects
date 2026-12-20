@@ -7,7 +7,7 @@
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
 	import { NAV_PAGES, refreshVaultData } from '$lib/stores/commands.svelte';
 	import { activeTasks, inboxTasks, todayTasks, todayYMD } from '$lib/stores/taskFilters';
-	import { MOD_KEY, openPalette, openPicker, toggleBucket, uiState } from '$lib/stores/ui.svelte';
+	import { MOD_KEY, openPalette, toggleBucket, uiState } from '$lib/stores/ui.svelte';
 	import { isTauri } from '$lib/vault/adapter.tauri';
 	import { cn } from '$lib/utils';
 	import LullMark from './LullMark.svelte';
@@ -29,18 +29,20 @@
 	const attention = $derived(new Set(auditState.findings.map((f) => f.path)).size);
 
 	const workspaceMenu = $derived<MenuOption[]>([
-		{ id: 'switch', label: 'Switch workspace' },
-		{ id: 'create', label: 'Create a workspace' },
-		{ id: 'reload', label: 'Reload workspace' },
+		{ id: 'reload', label: 'Reload' },
 		{ id: 'settings', label: 'Settings' },
-		...(isTauri() ? [{ id: 'folder', label: 'Open folder' }] : []),
+		...(isTauri()
+			? [
+					{ id: 'folder', label: 'Open folder' },
+					{ id: 'use', label: 'Use another folder' }
+				]
+			: []),
 		...(vaultState.hasObsidian ? [{ id: 'obsidian', label: 'Open in Obsidian' }] : [])
 	]);
 
 	function onWorkspaceMenu(id: string) {
 		uiState.sidebarOpen = false;
-		if (id === 'switch') openPicker();
-		else if (id === 'create') openPicker(true);
+		if (id === 'use') void vaultManager.useFolder();
 		else if (id === 'reload') void refreshVaultData();
 		else if (id === 'settings') uiState.settingsOpen = true;
 		else if (id === 'folder') void vaultManager.openFolder();
@@ -144,13 +146,11 @@
 			class="lull-btn-ghost -mx-3.5 flex min-h-11 items-center justify-between gap-2.5 px-3.5 text-left text-[14px]"
 			aria-haspopup="menu"
 			aria-expanded={workspaceMenuOpen}
-			aria-label="{vaultState.adapter?.name ?? 'No workspace'}. Switch workspace or open settings"
+			aria-label="{vaultState.adapter?.name ?? 'No Lull database'}. Reload or open settings"
 			onclick={() => (workspaceMenuOpen = !workspaceMenuOpen)}
 		>
 			<span class="min-w-0 truncate">
-				{vaultState.adapter?.name ?? 'No workspace'}{#if vaultState.isSample}<span
-						class="text-[#7E8189]">, sample</span
-					>{/if}
+				{vaultState.adapter?.name ?? 'No Lull database'}
 			</span>
 			<svg
 				width="16"

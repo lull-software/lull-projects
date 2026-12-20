@@ -19,7 +19,7 @@ export const goalState = $state({
 let service: GoalService | null = null;
 
 async function requireService(): Promise<GoalService> {
-	if (!vaultState.adapter) throw new Error('No workspace is open.');
+	if (!vaultState.adapter) throw new Error('No Lull database is open.');
 	service ??= await GoalService.open(vaultState.adapter);
 	return service;
 }

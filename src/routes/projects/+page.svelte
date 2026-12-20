@@ -175,8 +175,8 @@
 					{uiState.activeBucket ? `No projects in ${uiState.activeBucket}` : 'No projects yet'}
 				</h2>
 				<p class="max-w-[440px] text-[16px]">
-					A project is a note in your workspace with categories set to Projects. Create one here,
-					and Lull saves it as a note in your Projects folder.
+					A project is a note in your Lull database with categories set to Projects. Create one
+					here, and Lull saves it as a note in your Projects folder.
 				</p>
 				<div class="pt-3">
 					<button class="lull-btn-primary" onclick={() => (creating = true)}>New project</button>

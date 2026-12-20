@@ -9,6 +9,7 @@ import { projectManager } from '$lib/managers/ProjectManager.svelte';
 import { projectTypeManager } from '$lib/managers/ProjectTypeManager.svelte';
 import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
 import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+import { isTauri } from '$lib/vault/adapter.tauri';
 import type { Parent } from '$lib/models/Parent';
 import {
 	TASK_PRIORITIES,
@@ -24,7 +25,6 @@ import {
 	moveFocus,
 	openCreate,
 	openPalette,
-	openPicker,
 	resetView,
 	statusLabel,
 	targetPaths,
@@ -104,7 +104,7 @@ export const NAV_PAGES: readonly NavPage[] = [
 	{ label: 'Goals', path: '/goals', keys: ['G', 'G'] }
 ];
 
-export type CommandGroup = 'Selected task' | 'Create' | 'Go to' | 'Workspace';
+export type CommandGroup = 'Selected task' | 'Create' | 'Go to' | 'Lull database';
 
 export interface Command {
 	id: string;
@@ -196,7 +196,7 @@ function taskCommands(): Command[] {
 }
 
 export function paletteCommands(): Command[] {
-	const group = 'Workspace';
+	const group: CommandGroup = 'Lull database';
 	return [
 		...(targetPaths().length > 0 ? taskCommands() : []),
 		{
@@ -220,19 +220,17 @@ export function paletteCommands(): Command[] {
 			label: 'Settings',
 			run: () => (uiState.settingsOpen = true)
 		},
-		{
-			id: 'workspace:switch',
-			group,
-			label: 'Switch workspace',
-			run: () => openPicker()
-		},
-		{
-			id: 'workspace:create',
-			group,
-			label: 'Create a workspace',
-			run: () => openPicker(true)
-		},
-		{ id: 'workspace:reload', group, label: 'Reload workspace', run: refreshVaultData }
+		...(isTauri()
+			? [
+					{
+						id: 'workspace:use',
+						group,
+						label: 'Use another folder',
+						run: () => vaultManager.useFolder()
+					}
+				]
+			: []),
+		{ id: 'workspace:reload', group, label: 'Reload', run: refreshVaultData }
 	];
 }
 

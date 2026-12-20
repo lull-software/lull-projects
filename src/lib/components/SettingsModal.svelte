@@ -58,10 +58,10 @@
 
 	const workspaceKind = $derived(
 		vaultState.isSample
-			? 'Sample workspace held in browser memory. Nothing is written to disk.'
+			? 'A sample held in browser memory. Nothing is written to disk.'
 			: vaultState.hasObsidian
 				? 'Obsidian vault. Lull reads some Obsidian settings and writes none of them.'
-				: 'Standalone workspace. Open it in Obsidian later and both apps share the same notes.'
+				: 'A plain folder. Open it in Obsidian later and both apps share the same notes.'
 	);
 
 	const heading = 'text-[13px] text-[#7E8189]';
@@ -91,12 +91,10 @@
 				class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-7 pb-7 max-md:px-5.5 max-md:pb-5.5"
 			>
 				<section class="flex flex-col gap-2.5" aria-labelledby="settings-workspace">
-					<h3 id="settings-workspace" class={heading}>Workspace</h3>
+					<h3 id="settings-workspace" class={heading}>Lull database</h3>
 					<div class={cn(card, 'flex flex-col gap-1 px-5 py-4')}>
 						<p class="text-[#E6E7EA]">
-							{vaultState.isSample
-								? 'Sample workspace'
-								: (vaultState.adapter?.name ?? 'No workspace')}
+							{vaultState.isSample ? 'Sample' : (vaultState.adapter?.name ?? 'No Lull database')}
 						</p>
 						{#if !vaultState.isSample && vaultState.adapter}
 							<p class="truncate text-[13px] text-[#7E8189]" title={vaultState.adapter.root}>
@@ -119,9 +117,9 @@
 					</dl>
 					<p class="text-[13px] text-[#7E8189]">
 						{#if configured}
-							Read from {LULL_CONFIG_PATH} in the workspace.
+							Read from {LULL_CONFIG_PATH} in your Lull database.
 						{:else}
-							Lull's defaults. Add {LULL_CONFIG_PATH} to the workspace to change them.
+							Lull's defaults. Add {LULL_CONFIG_PATH} to your Lull database to change them.
 						{/if}
 					</p>
 				</section>
@@ -151,8 +149,7 @@
 									<dd class="truncate text-[#9A9DA4]">{type.template || 'None'}</dd>
 									<dt class="text-[#7E8189]">New notes in</dt>
 									<dd class="truncate text-[#9A9DA4]">
-										{type.folders.map((f) => f || 'Workspace root').join(', ') ||
-											'No folder mapped'}
+										{type.folders.map((f) => f || 'Top folder').join(', ') || 'No folder mapped'}
 									</dd>
 								</dl>
 								<ol
@@ -191,11 +188,11 @@
 				</section>
 
 				<section class="flex flex-col gap-2.5" aria-labelledby="settings-format">
-					<h3 id="settings-format" class={heading}>Workspace format</h3>
+					<h3 id="settings-format" class={heading}>Note format</h3>
 					<p class="text-[13.5px]">
 						Every task, project, goal, and bucket is a plain markdown note, and every edit changes
-						one frontmatter line. Other apps can share the workspace by following
-						docs/notes-format.md in the lull-projects repository.
+						one frontmatter line. Other apps can share the notes by following docs/notes-format.md
+						in the lull-projects repository.
 					</p>
 				</section>
 			</div>
