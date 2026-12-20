@@ -17,15 +17,8 @@ export interface Workspaces {
 	found: string[];
 }
 
-interface TasksHome {
-	path: string;
-	vault: string | null;
-}
-
 export const vaultState = $state({
 	adapter: null as VaultAdapter | null,
-	/** The workspace whose tasks are open. `adapter` is its Obsidian vault when tasks go there. */
-	workspace: null as string | null,
 	status: 'idle' as VaultStatus,
 	error: null as string | null,
 	isSample: false,
@@ -34,7 +27,6 @@ export const vaultState = $state({
 
 function opened(adapter: VaultAdapter, isSample: boolean, hasObsidian: boolean): void {
 	vaultState.adapter = adapter;
-	vaultState.workspace = null;
 	vaultState.isSample = isSample;
 	vaultState.hasObsidian = hasObsidian;
 	vaultState.status = 'ready';
@@ -45,11 +37,6 @@ function failed(error: unknown): void {
 	vaultState.adapter = null;
 	vaultState.status = 'error';
 	vaultState.error = error instanceof Error ? error.message : String(error);
-}
-
-async function tasksHome(workspace: string): Promise<TasksHome> {
-	const { invoke } = await import('@tauri-apps/api/core');
-	return invoke<TasksHome>('tasks_home', { path: workspace });
 }
 
 async function chooseFolder(title: string): Promise<string | null> {
@@ -75,10 +62,9 @@ export const vaultManager = {
 
 		try {
 			const { invoke } = await import('@tauri-apps/api/core');
-			const home = await tasksHome(root);
-			await invoke('allow_vault', { path: home.path });
+			await invoke('allow_vault', { path: root });
 
-			const adapter = new TauriVaultAdapter(home.path);
+			const adapter = new TauriVaultAdapter(root);
 			const [hasObsidian, hasLull] = await Promise.all([
 				adapter.exists('.obsidian'),
 				adapter.exists('.lull')
@@ -86,7 +72,6 @@ export const vaultManager = {
 			if (!hasObsidian && !hasLull) throw new Error(NOT_A_WORKSPACE);
 
 			opened(adapter, false, hasObsidian);
-			vaultState.workspace = root;
 			if (browser) {
 				localStorage.setItem(LAST_VAULT_KEY, root);
 				rememberVault(root);
@@ -94,14 +79,6 @@ export const vaultManager = {
 		} catch (error) {
 			failed(error);
 		}
-	},
-
-	/** Reopens the workspace when the user chose another place for tasks in Lull. */
-	async followTasks(): Promise<void> {
-		const { workspace, adapter, status } = vaultState;
-		if (!isTauri() || !workspace || !adapter || status !== 'ready') return;
-		const home = await tasksHome(workspace).catch(() => null);
-		if (home?.path !== adapter.root) await this.openPath(workspace);
 	},
 
 	openSample(): void {
@@ -146,7 +123,6 @@ export const vaultManager = {
 
 	close(): void {
 		vaultState.adapter = null;
-		vaultState.workspace = null;
 		vaultState.status = 'idle';
 		vaultState.error = null;
 		vaultState.isSample = false;
