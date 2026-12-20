@@ -1,5 +1,5 @@
 mod database;
-mod workspace;
+mod folder;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -7,13 +7,13 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .manage(workspace::ActiveWorkspace::default())
+        .manage(folder::ActiveDatabase::default())
         .invoke_handler(tauri::generate_handler![
-            workspace::allow_vault,
+            folder::allow_database,
             database::database,
             database::database_start,
             database::database_use,
-            workspace::open_workspace_folder
+            folder::open_database_folder
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {

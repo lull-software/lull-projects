@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import type { Task } from '$lib/models/Task';
 	import { scheduleTask } from '$lib/stores/commands.svelte';
 	import { taskDateLabel, tomorrowYMD } from '$lib/stores/dates';
@@ -34,7 +34,7 @@
 		{ id: 'priority', label: 'Change priority', hint: 'P' },
 		{ id: 'parent', label: 'Move to a bucket or project', hint: 'B' },
 		{ id: 'select', label: selected ? 'Deselect' : 'Select', hint: 'X' },
-		...(vaultState.hasObsidian ? [{ id: 'obsidian', label: 'Open in Obsidian', hint: 'O' }] : [])
+		...(databaseState.hasObsidian ? [{ id: 'obsidian', label: 'Open in Obsidian', hint: 'O' }] : [])
 	]);
 
 	$effect(() => {
@@ -54,7 +54,7 @@
 		}
 		menu = null;
 		if (id === 'select') toggleSelected(task.path);
-		else if (id === 'obsidian') void vaultManager.openInObsidian(task.path);
+		else if (id === 'obsidian') void databaseManager.openInObsidian(task.path);
 	}
 
 	const iconSlot = 'grid size-11 shrink-0 place-items-center max-[700px]:-ml-[13px]';

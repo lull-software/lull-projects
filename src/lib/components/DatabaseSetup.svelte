@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-	import { isTauri } from '$lib/vault/adapter.tauri';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
+	import { isTauri } from '$lib/database/adapter.tauri';
 	import LullMark from './LullMark.svelte';
 	import WindowClose from './WindowClose.svelte';
 
 	const desktop = isTauri();
-	const opening = $derived(vaultState.status === 'opening');
-	const found = $derived(vaultState.found);
+	const opening = $derived(databaseState.status === 'opening');
+	const found = $derived(databaseState.found);
 	const hint = 'px-1 pb-3 text-[13px] text-[#7E8189]';
 </script>
 
@@ -38,12 +38,12 @@
 						{/if}
 					</p>
 				{/if}
-				{#if vaultState.error}
+				{#if databaseState.error}
 					<p
 						class="w-full rounded-[2px] bg-[#111113] px-5 py-3.5 text-left text-[14px] break-words text-[#E6E7EA]"
 						role="alert"
 					>
-						{vaultState.error}
+						{databaseState.error}
 					</p>
 				{/if}
 			</div>
@@ -53,7 +53,7 @@
 					class="lull-btn-primary w-full"
 					disabled={opening}
 					aria-describedby="setup-new"
-					onclick={() => vaultManager.start()}
+					onclick={() => databaseManager.start()}
 				>
 					Start a new one
 				</button>
@@ -68,7 +68,7 @@
 					class="lull-btn-surface w-full disabled:opacity-40"
 					disabled={!desktop || opening}
 					aria-describedby="setup-folder"
-					onclick={() => vaultManager.useFolder()}
+					onclick={() => databaseManager.useFolder()}
 				>
 					Use a folder I already have
 				</button>
@@ -82,7 +82,7 @@
 				{#if !desktop}
 					<button
 						class="mx-auto flex min-h-11 items-center px-2 text-[#9A9DA4] hover:text-[#E6E7EA]"
-						onclick={() => vaultManager.openSample()}
+						onclick={() => databaseManager.openSample()}
 					>
 						Try the sample
 					</button>

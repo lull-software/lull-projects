@@ -4,7 +4,7 @@ These are the markdown notes Lull Projects keeps in the Lull database. The datab
 
 Format version 0.
 
-Version 0 can still change before version 1. The source of truth is `src/lib/vault/` and `src/lib/models/` in this repository, and `crates/lull-habits-core/` in [lull-habits](https://github.com/lull-software/lull-habits) for daily notes and habits.
+Version 0 can still change before version 1. The source of truth is `src/lib/database/` and `src/lib/models/` in this repository, and `crates/lull-habits-core/` in [lull-habits](https://github.com/lull-software/lull-habits) for daily notes and habits.
 
 ## Database root
 

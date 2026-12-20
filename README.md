@@ -45,7 +45,7 @@ npm install
 npm run dev          # browser dev server with an in-memory sample
 npm run tauri:dev    # desktop app on a real folder
 npm test             # unit tests
-LULL_VAULT=/path/to/folder npm test   # unit tests and tests on a real folder
+LULL_AUDIT_DATABASE=/home/me/Notes npm test   # unit tests and tests on a real folder
 npm run check && npm run lint && npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```

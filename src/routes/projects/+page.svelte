@@ -7,7 +7,7 @@
 	import { projectManager, projectState } from '$lib/managers/ProjectManager.svelte';
 	import { projectTypeState } from '$lib/managers/ProjectTypeManager.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import type { Project } from '$lib/models/Project';
 	import { statusesFor, typeFor, type Phase } from '$lib/models/ProjectType';
 	import {
@@ -231,13 +231,13 @@
 								</span>
 							{/if}
 							<span class="flex-1"></span>
-							{#if vaultState.hasObsidian}
+							{#if databaseState.hasObsidian}
 								<button
 									class={cn(
 										rowButton,
 										'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 max-md:hidden'
 									)}
-									onclick={() => vaultManager.openInObsidian(project.path)}
+									onclick={() => databaseManager.openInObsidian(project.path)}
 								>
 									Open in Obsidian
 								</button>

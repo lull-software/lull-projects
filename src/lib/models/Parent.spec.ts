@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseNote } from '$lib/vault/frontmatter';
+import { parseNote } from '$lib/database/frontmatter';
 import {
 	bucketsOn,
 	parentViolation,
@@ -10,7 +10,7 @@ import {
 	type Parent
 } from './Parent';
 
-/** Fixtures in the shape the real vault writes them — the Task and Project templates' keys. */
+/** Fixtures in the shape the real database writes them — the Task and Project templates' keys. */
 
 const TASK = `---
 categories:
@@ -242,7 +242,7 @@ describe('sameParent', () => {
 });
 
 describe('setParent and link shape', () => {
-	// Real link shapes from the vault.
+	// Real link shapes from the database.
 	const PATH_AND_ALIAS =
 		'---\ncategories:\n  - "[[Projects]]"\nbuckets:\n' +
 		'  - "[[Companies/Taboen Gang/Taboen Gang|Taboen Gang]]"\nstatus:\n  - Idea\n---\n';

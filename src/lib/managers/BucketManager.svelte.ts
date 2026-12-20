@@ -3,10 +3,10 @@
  * nothing else to change, so there is no mutation here beyond creating one.
  */
 
-import { BucketService } from '$lib/services/vault/BucketService';
+import { BucketService } from '$lib/services/database/BucketService';
 import type { Bucket } from '$lib/models/Bucket';
 import { indexManager } from './IndexManager.svelte';
-import { vaultState } from './VaultManager.svelte';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const bucketState = $state({
 	buckets: [] as Bucket[],
@@ -17,8 +17,8 @@ export const bucketState = $state({
 let service: BucketService | null = null;
 
 async function requireService(): Promise<BucketService> {
-	if (!vaultState.adapter) throw new Error('No Lull database is open.');
-	service ??= await BucketService.open(vaultState.adapter);
+	if (!databaseState.adapter) throw new Error('No Lull database is open.');
+	service ??= await BucketService.open(databaseState.adapter);
 	return service;
 }
 

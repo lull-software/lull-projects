@@ -3,7 +3,7 @@ import type { Parent, ParentViolation } from './Parent';
 /**
  * A goal is a note that says `categories: [[Goals]]`.
  *
- * The vault keeps them in `Notes/Goals/` — "Goals FOR 2026", "Long Term Goals" — as plain notes
+ * The database keeps them in `Notes/Goals/` — "Goals FOR 2026", "Long Term Goals" — as plain notes
  * with nothing but the category, so the shape here is the smallest thing that is useful: a name, a
  * freeform status, and the one bucket it sits in. All three are optional on read.
  *
@@ -13,7 +13,7 @@ import type { Parent, ParentViolation } from './Parent';
 export const GOAL_STATUSES = ['Idea', 'In Progress', 'On Hold', 'Done'] as const;
 
 export interface Goal {
-	/** Vault-relative path. This is the goal's identity. */
+	/** Database-relative path. This is the goal's identity. */
 	path: string;
 	/** Basename without `.md`, `!` stripped. */
 	name: string;

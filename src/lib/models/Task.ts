@@ -1,4 +1,4 @@
-import type { Checkbox } from '$lib/vault/checkbox';
+import type { Checkbox } from '$lib/database/checkbox';
 import type { Parent, ParentViolation } from './Parent';
 
 /**
@@ -15,7 +15,7 @@ export const TASK_PRIORITIES = ['Urgent', 'High', 'Medium', 'Low'] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
 export interface Task {
-	/** Vault-relative path. This is the task's identity. */
+	/** Database-relative path. This is the task's identity. */
 	path: string;
 	/** Basename without `.md` — the task's title. */
 	name: string;
@@ -31,7 +31,7 @@ export interface Task {
 	/**
 	 * The bucket this task sits in — its `buckets:`.
 	 *
-	 * Set whether or not the task is also in a project: the vault's `Tasks.base` finds a bucket's
+	 * Set whether or not the task is also in a project: the database's `Tasks.base` finds a bucket's
 	 * tasks by `buckets:` alone, so a task in a project carries that project's bucket as well.
 	 */
 	bucket: string | null;

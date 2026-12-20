@@ -3,11 +3,11 @@
  */
 
 import { SvelteSet } from 'svelte/reactivity';
-import { GoalService, type CreateGoalOptions } from '$lib/services/vault/GoalService';
+import { GoalService, type CreateGoalOptions } from '$lib/services/database/GoalService';
 import type { Goal } from '$lib/models/Goal';
 import type { Parent } from '$lib/models/Parent';
 import { indexManager } from './IndexManager.svelte';
-import { vaultState } from './VaultManager.svelte';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const goalState = $state({
 	goals: [] as Goal[],
@@ -19,8 +19,8 @@ export const goalState = $state({
 let service: GoalService | null = null;
 
 async function requireService(): Promise<GoalService> {
-	if (!vaultState.adapter) throw new Error('No Lull database is open.');
-	service ??= await GoalService.open(vaultState.adapter);
+	if (!databaseState.adapter) throw new Error('No Lull database is open.');
+	service ??= await GoalService.open(databaseState.adapter);
 	return service;
 }
 

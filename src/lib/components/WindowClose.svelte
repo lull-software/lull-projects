@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { isTauri } from '$lib/vault/adapter.tauri';
+	import { isTauri } from '$lib/database/adapter.tauri';
 
 	async function close() {
 		const { getCurrentWindow } = await import('@tauri-apps/api/window');

@@ -4,17 +4,17 @@
 	import { auditState } from '$lib/managers/AuditManager.svelte';
 	import { bucketState } from '$lib/managers/BucketManager.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-	import { NAV_PAGES, refreshVaultData } from '$lib/stores/commands.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
+	import { NAV_PAGES, refreshDatabaseData } from '$lib/stores/commands.svelte';
 	import { activeTasks, inboxTasks, todayTasks, todayYMD } from '$lib/stores/taskFilters';
 	import { MOD_KEY, openPalette, toggleBucket, uiState } from '$lib/stores/ui.svelte';
-	import { isTauri } from '$lib/vault/adapter.tauri';
+	import { isTauri } from '$lib/database/adapter.tauri';
 	import { cn } from '$lib/utils';
 	import LullMark from './LullMark.svelte';
 	import Menu, { type MenuOption } from './Menu.svelte';
 
-	let workspaceButton = $state<HTMLButtonElement>();
-	let workspaceMenuOpen = $state(false);
+	let databaseButton = $state<HTMLButtonElement>();
+	let databaseMenuOpen = $state(false);
 
 	const counts = $derived.by((): Record<string, number> => {
 		const tasks = taskState.tasks;
@@ -28,7 +28,7 @@
 
 	const attention = $derived(new Set(auditState.findings.map((f) => f.path)).size);
 
-	const workspaceMenu = $derived<MenuOption[]>([
+	const databaseMenu = $derived<MenuOption[]>([
 		{ id: 'reload', label: 'Reload' },
 		{ id: 'settings', label: 'Settings' },
 		...(isTauri()
@@ -37,21 +37,21 @@
 					{ id: 'use', label: 'Use another folder' }
 				]
 			: []),
-		...(vaultState.hasObsidian ? [{ id: 'obsidian', label: 'Open in Obsidian' }] : [])
+		...(databaseState.hasObsidian ? [{ id: 'obsidian', label: 'Open in Obsidian' }] : [])
 	]);
 
-	function onWorkspaceMenu(id: string) {
+	function onDatabaseMenu(id: string) {
 		uiState.sidebarOpen = false;
-		if (id === 'use') void vaultManager.useFolder();
-		else if (id === 'reload') void refreshVaultData();
+		if (id === 'use') void databaseManager.useFolder();
+		else if (id === 'reload') void refreshDatabaseData();
 		else if (id === 'settings') uiState.settingsOpen = true;
-		else if (id === 'folder') void vaultManager.openFolder();
-		else if (id === 'obsidian') void openWorkspaceInObsidian();
+		else if (id === 'folder') void databaseManager.openFolder();
+		else if (id === 'obsidian') void openDatabaseInObsidian();
 	}
 
-	async function openWorkspaceInObsidian() {
-		if (!vaultState.adapter) return;
-		const uri = `obsidian://open?vault=${encodeURIComponent(vaultState.adapter.name)}`;
+	async function openDatabaseInObsidian() {
+		if (!databaseState.adapter) return;
+		const uri = `obsidian://open?vault=${encodeURIComponent(databaseState.adapter.name)}`;
 		if (isTauri()) {
 			const { openUrl } = await import('@tauri-apps/plugin-opener');
 			await openUrl(uri);
@@ -142,15 +142,15 @@
 
 	<div class="mt-auto flex flex-col">
 		<button
-			bind:this={workspaceButton}
+			bind:this={databaseButton}
 			class="lull-btn-ghost -mx-3.5 flex min-h-11 items-center justify-between gap-2.5 px-3.5 text-left text-[14px]"
 			aria-haspopup="menu"
-			aria-expanded={workspaceMenuOpen}
-			aria-label="{vaultState.adapter?.name ?? 'No Lull database'}. Reload or open settings"
-			onclick={() => (workspaceMenuOpen = !workspaceMenuOpen)}
+			aria-expanded={databaseMenuOpen}
+			aria-label="{databaseState.adapter?.name ?? 'No Lull database'}. Reload or open settings"
+			onclick={() => (databaseMenuOpen = !databaseMenuOpen)}
 		>
 			<span class="min-w-0 truncate">
-				{vaultState.adapter?.name ?? 'No Lull database'}
+				{databaseState.adapter?.name ?? 'No Lull database'}
 			</span>
 			<svg
 				width="16"
@@ -163,13 +163,13 @@
 				class="shrink-0"><path d="M5 6.5L8 3.5l3 3M5 9.5l3 3 3-3" /></svg
 			>
 		</button>
-		{#if workspaceMenuOpen && workspaceButton}
+		{#if databaseMenuOpen && databaseButton}
 			<Menu
-				anchor={workspaceButton}
+				anchor={databaseButton}
 				width={240}
-				options={workspaceMenu}
-				onselect={onWorkspaceMenu}
-				onclose={() => (workspaceMenuOpen = false)}
+				options={databaseMenu}
+				onselect={onDatabaseMenu}
+				onclose={() => (databaseMenuOpen = false)}
 			/>
 		{/if}
 		<button

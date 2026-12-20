@@ -1,5 +1,5 @@
-import { indexVault, type VaultIndex } from '$lib/vault/notes';
-import { vaultState } from './VaultManager.svelte';
+import { indexDatabase, type DatabaseIndex } from '$lib/database/notes';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const indexState = $state({
 	isLoading: false,
@@ -7,25 +7,25 @@ export const indexState = $state({
 	noteCount: 0
 });
 
-let index: VaultIndex | null = null;
-let inFlight: Promise<VaultIndex> | null = null;
+let index: DatabaseIndex | null = null;
+let inFlight: Promise<DatabaseIndex> | null = null;
 
 export const indexManager = {
 	/**
 	 * The current snapshot, building it if there is none.
 	 *
-	 * Concurrent callers share one walk: three pages mounting at once should not read the vault
+	 * Concurrent callers share one walk: three pages mounting at once should not read the database
 	 * three times.
 	 */
-	async ensure(): Promise<VaultIndex> {
+	async ensure(): Promise<DatabaseIndex> {
 		if (index) return index;
 		if (inFlight) return inFlight;
 
-		const adapter = vaultState.adapter;
+		const adapter = databaseState.adapter;
 		if (!adapter) throw new Error('No Lull database is open.');
 
 		indexState.isLoading = true;
-		inFlight = indexVault(adapter)
+		inFlight = indexDatabase(adapter)
 			.then((built) => {
 				index = built;
 				indexState.noteCount = built.all.length;
@@ -39,7 +39,7 @@ export const indexManager = {
 		return inFlight;
 	},
 
-	/** Drop the snapshot, so the next `ensure` re-reads. Called after a write or a vault change. */
+	/** Drop the snapshot, so the next `ensure` re-reads. Called after a write or a database change. */
 	invalidate(): void {
 		index = null;
 	},
