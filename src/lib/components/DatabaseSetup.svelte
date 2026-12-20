@@ -6,6 +6,8 @@
 
 	const desktop = isTauri();
 	const opening = $derived(vaultState.status === 'opening');
+	const found = $derived(vaultState.found);
+	const hint = 'px-1 pb-3 text-[13px] text-[#7E8189]';
 </script>
 
 <div class="flex min-h-screen flex-col bg-[#0A0A0B]">
@@ -26,44 +28,58 @@
 				Tasks, projects, and goals in plain markdown notes.
 			</p>
 
-			{#if vaultState.error}
-				<p
-					class="mt-6 w-full rounded-[2px] bg-[#111113] px-5 py-3.5 text-left text-[14px] text-[#E6E7EA]"
-					role="alert"
-				>
-					{vaultState.error}
-				</p>
-			{:else if vaultState.found}
-				<p class="mt-6 max-w-[320px] text-[14px] text-[#7E8189]">
-					Lull keeps everything in one folder, your Lull database. There is none in
-					<span class="break-all text-[#9A9DA4]">{vaultState.found.path}</span> yet.
-				</p>
-			{/if}
+			<div class="mt-10 flex w-full flex-col items-center gap-4">
+				{#if found || !desktop}
+					<p class="max-w-[320px] text-[14px] break-words text-[#E6E7EA]">
+						{#if found && found.path !== found.fresh}
+							Lull looked in {found.path} and found no Lull database there.
+						{:else}
+							This computer has no Lull database yet.
+						{/if}
+					</p>
+				{/if}
+				{#if vaultState.error}
+					<p
+						class="w-full rounded-[2px] bg-[#111113] px-5 py-3.5 text-left text-[14px] break-words text-[#E6E7EA]"
+						role="alert"
+					>
+						{vaultState.error}
+					</p>
+				{/if}
+			</div>
 
-			<div class="mt-10 flex w-full max-w-[320px] flex-col gap-2">
+			<div class="mt-6 flex w-full max-w-[320px] flex-col gap-2">
 				<button
 					class="lull-btn-primary w-full"
 					disabled={opening}
+					aria-describedby="setup-new"
 					onclick={() => vaultManager.start()}
 				>
-					{opening ? 'Opening…' : 'Start a new one'}
+					Start a new one
 				</button>
+				<p id="setup-new" class={hint}>
+					{#if found}
+						<span class="break-all">In {found.fresh}</span>
+					{:else if !desktop}
+						Held in browser memory. Nothing is written to disk.
+					{/if}
+				</p>
 				<button
 					class="lull-btn-surface w-full disabled:opacity-40"
 					disabled={!desktop || opening}
+					aria-describedby="setup-folder"
 					onclick={() => vaultManager.useFolder()}
 				>
 					Use a folder I already have
 				</button>
-				{#if vaultState.found}
-					<p class="mt-2 text-[13px] text-[#7E8189]">
-						A new one goes in <span class="break-all">{vaultState.found.fresh}</span>. A folder you
-						already have can be an Obsidian vault.
-					</p>
-				{:else if !desktop}
-					<p class="mt-2 text-[13px] text-[#7E8189]">
-						Using a folder on disk needs the desktop app.
-					</p>
+				<p id="setup-folder" class={hint}>
+					{#if desktop}
+						Such as an Obsidian vault. Lull adds a .lull folder to it and changes nothing else.
+					{:else}
+						A folder on disk needs the desktop app.
+					{/if}
+				</p>
+				{#if !desktop}
 					<button
 						class="mx-auto flex min-h-11 items-center px-2 text-[#9A9DA4] hover:text-[#E6E7EA]"
 						onclick={() => vaultManager.openSample()}
