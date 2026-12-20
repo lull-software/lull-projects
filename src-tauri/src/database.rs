@@ -106,6 +106,12 @@ impl Computer {
     }
 
     fn adopt(&self, folder: &Path) -> Result<PathBuf, String> {
+        if self.named.is_some() {
+            return Err(
+                "LULL_DATABASE is set, so Lull uses that folder. Unset it to choose another."
+                    .into(),
+            );
+        }
         let root = fs::canonicalize(folder)
             .map_err(|e| format!("Could not open {}: {e}", folder.display()))?;
         if !root.is_dir() {
@@ -253,6 +259,21 @@ mod tests {
         computer.start().unwrap();
         assert_eq!(computer.database(), Ok(dir.path().join("home/lull")));
         assert_eq!(computer.settings().unwrap()["theme"], "dark");
+    }
+
+    #[test]
+    fn a_named_folder_refuses_another_choice_and_writes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut computer = computer(dir.path());
+        computer.named = Some(dir.path().join("test").into());
+        let other = dir.path().join("other");
+        fs::create_dir_all(&other).unwrap();
+        assert!(computer
+            .adopt(&other)
+            .unwrap_err()
+            .contains("LULL_DATABASE"));
+        assert!(!other.join(".lull").exists());
+        assert!(!computer.config.exists());
     }
 
     #[test]
