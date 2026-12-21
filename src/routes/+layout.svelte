@@ -89,7 +89,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} onfocus={() => void vaultManager.followTasks()} />
+<svelte:window {onkeydown} />
 
 {#if showPicker}
 	<VaultPicker />

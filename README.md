@@ -11,8 +11,6 @@ A Lull workspace is a folder. Lull Projects opens one in either of two ways:
 - Create a workspace. It asks for a name and makes the folder `~/lull/<name>`, such as `~/lull/Business` for your business. Lull Projects adds a `.lull/` marker folder, starter templates, and one bucket.
 - Open an existing folder, such as an Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
 
-You can keep tasks and projects in an Obsidian vault next to your workspace. Choose it in Lull, in Settings under **Where things go**. Lull Projects then opens the tasks in that vault, and follows when you change the choice.
-
 See the [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) for what a workspace is. [`docs/notes-format.md`](docs/notes-format.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
 
 ## Views

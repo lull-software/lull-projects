@@ -40,8 +40,6 @@ A workspace is any folder. Two dot-folders at its root carry settings.
 | `folders.inbox`     | string  | `_Inbox Notes` | Where Obsidian puts new notes. Not a typed folder.                     |
 | `folders.companies` | string  | `Companies`    | Read for notes with no category. `create_workspace` does not write it. |
 
-The file can also hold the `obsidian` key, which Lull, the central app, writes. When `obsidian.keeps` lists `tasks`, the vault that `obsidian.vault` names holds the tasks, projects, goals, and buckets of this workspace, and Lull Projects opens that vault instead. The [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) describes the key.
-
 A missing key takes its default. A missing or malformed file means every default. A writer keeps every key it does not own, so two Lull apps can share the file.
 
 Folders decide only where a new note goes. A note's type comes from its frontmatter. See [Categories and buckets](#categories-and-buckets).

@@ -8,8 +8,6 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::places::{home_of, obsidian_lists};
-
 pub(crate) const CONFIG_PATH: &str = ".lull/config.json";
 
 const FOLDERS: [&str; 7] = [
@@ -230,19 +228,11 @@ fn scaffold(root: &Path) -> Result<bool, String> {
     Ok(created)
 }
 
-/// A workspace that keeps tasks in an Obsidian vault gets no starter notes, because the vault has
-/// its own.
-fn create(dir: &Path, name: &str, vaults: &[PathBuf]) -> Result<PathBuf, String> {
-    let root = workspace_path(dir, name)?;
-    if home_of(&root, vaults)?.vault.is_none() {
-        scaffold(&root)?;
-    }
-    Ok(root)
-}
-
 #[tauri::command(async)]
 pub fn create_workspace(app: AppHandle, name: String) -> Result<PathBuf, String> {
-    create(&workspaces_dir(&app)?, &name, &obsidian_lists(&app))
+    let root = workspace_path(&workspaces_dir(&app)?, &name)?;
+    scaffold(&root)?;
+    Ok(root)
 }
 
 /// Canonicalizes `path` and refuses anything outside `root`, including symlinks and `..`.
@@ -276,7 +266,6 @@ pub fn open_workspace_folder(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     fn read(root: &Path, relative: &str) -> String {
         fs::read_to_string(root.join(relative)).unwrap()
@@ -451,31 +440,5 @@ mod tests {
         fs::write(dir.path().join("note.md"), "").unwrap();
         let expected = ["Business", "Personal", "Vault"].map(|name| dir.path().join(name));
         assert_eq!(workspaces_in(dir.path()), expected);
-    }
-    #[test]
-    fn a_workspace_with_its_tasks_in_obsidian_gets_no_starter_notes() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("lull/Personal");
-        fs::create_dir_all(root.join(".lull")).unwrap();
-        let config = r#"{"obsidian":{"vault":"Notes","keeps":["tasks"]}}"#;
-        fs::write(root.join(CONFIG_PATH), config).unwrap();
-        let vault = dir.path().join("Notes");
-        fs::create_dir_all(vault.join(".obsidian")).unwrap();
-        let list = dir.path().join("obsidian.json");
-        fs::write(
-            &list,
-            json!({ "vaults": { "a": { "path": vault } } }).to_string(),
-        )
-        .unwrap();
-
-        let lull = dir.path().join("lull");
-        assert_eq!(create(&lull, "Personal", &[list]), Ok(root.clone()));
-        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
-
-        assert!(create(&lull, "Personal", &[])
-            .unwrap_err()
-            .contains("not on this device"));
-        let other = create(&lull, "Business", &[]).unwrap();
-        assert!(other.join("Buckets/Personal.md").is_file());
     }
 }
