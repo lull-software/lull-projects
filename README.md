@@ -1,17 +1,19 @@
 # Lull Projects
 
-Lull Projects is the Lull app for tasks, projects, goals, and buckets. It is one of Lull's apps. Each app works on its own in a Lull workspace, a folder that holds whatever you and your agents need. Lull Projects keeps its notes in it as markdown. The central Lull app is [`lull-software/lull-app`](https://github.com/lull-software/lull-app).
+Lull Projects is the Lull app for tasks, projects, goals, and buckets. It is one of Lull's apps. Each app works on its own in the Lull database, one folder that holds whatever you and your agents need. Lull Projects keeps its notes in it as markdown. The central Lull app is [`lull-software/lull-app`](https://github.com/lull-software/lull-app).
 
-Lull Projects has no database and no account. Each task, project, goal, and bucket is a markdown note, and each edit changes only the frontmatter line you asked to change.
+Lull Projects has no server and no account. Each task, project, goal, and bucket is a markdown note, and each edit changes only the frontmatter line you asked to change.
 
-## Workspaces
+## The Lull database
 
-A Lull workspace is a folder. Lull Projects opens one in either of two ways:
+Everything Lull keeps sits in one folder, the Lull database. Lull Projects finds it the way every Lull app does: the folder this computer was pointed at, or `~/lull`. When that folder is no database yet, Lull Projects shows a setup step with two choices:
 
-- Create a workspace. It asks for a name and makes the folder `~/lull/<name>`, such as `~/lull/Business` for your business. Lull Projects adds a `.lull/` marker folder, starter templates, and one bucket.
-- Open an existing folder, such as an Obsidian vault. Lull Projects reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
+- **Start a new one.** It makes `~/lull` with a `.lull/` marker folder, starter templates, and one bucket.
+- **Use a folder I already have**, such as an Obsidian vault. Lull Projects adds `.lull/config.json` to it and nothing else. It reads some Obsidian settings and writes none of them, so both apps can work on the same notes.
 
-See the [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) for what a workspace is. [`docs/notes-format.md`](docs/notes-format.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
+A company or an area of your life is a bucket, not a folder of its own.
+
+See the [database spec](https://github.com/lull-software/lull-app/blob/main/docs/database-spec.md) for what a Lull database is and how an app finds it. [`docs/notes-format.md`](docs/notes-format.md) lists every file, folder, and frontmatter field that Lull Projects reads and writes. Daily notes and habits belong to [Lull Habits](https://github.com/lull-software/lull-habits).
 
 ## Views
 
@@ -22,7 +24,7 @@ See the [workspace spec](https://github.com/lull-software/lull-app/blob/main/doc
 - **Goals.** Goals grouped by status.
 - **Buckets.** Sidebar filters that scope every view.
 - **Note health.** Notes that Lull Projects cannot read as you meant them, with a fix for each.
-- **Settings.** The workspace, its folders, the project types, and the keyboard shortcuts.
+- **Settings.** The Lull database, its folders, the project types, and the keyboard shortcuts.
 
 ## Shortcuts
 
@@ -40,10 +42,10 @@ See the [workspace spec](https://github.com/lull-software/lull-app/blob/main/doc
 
 ```sh
 npm install
-npm run dev          # browser dev server with an in-memory sample workspace
+npm run dev          # browser dev server with an in-memory sample
 npm run tauri:dev    # desktop app on a real folder
 npm test             # unit tests
-LULL_VAULT=/path/to/workspace npm test   # unit tests and real-workspace tests
+LULL_VAULT=/path/to/folder npm test   # unit tests and tests on a real folder
 npm run check && npm run lint && npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
 ```

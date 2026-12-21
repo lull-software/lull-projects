@@ -3,22 +3,21 @@ import type { VaultAdapter } from '$lib/vault/adapter';
 import { isTauri, TauriVaultAdapter } from '$lib/vault/adapter.tauri';
 import { createSampleVault } from '$lib/vault/sample';
 import { createStarterWorkspace } from '$lib/vault/workspace';
-import { rememberVault } from '$lib/stores/recentVaults';
-
-const LAST_VAULT_KEY = 'lull-projects.vault.path';
-
-const NOT_A_WORKSPACE =
-	'This folder is not a Lull workspace or an Obsidian vault yet. Create a workspace or choose an Obsidian vault.';
 
 export type VaultStatus = 'idle' | 'opening' | 'ready' | 'error';
 
-export interface Workspaces {
-	dir: string;
-	found: string[];
+/** Where this computer keeps the Lull database, as the database spec in lull-app finds it. */
+export interface Database {
+	path: string;
+	/** False when the folder is no Lull database yet, so the setup step shows. */
+	open: boolean;
+	/** Where **Start a new one** makes the database. */
+	fresh: string;
 }
 
 export const vaultState = $state({
 	adapter: null as VaultAdapter | null,
+	found: null as Database | null,
 	status: 'idle' as VaultStatus,
 	error: null as string | null,
 	isSample: false,
@@ -45,62 +44,44 @@ async function chooseFolder(title: string): Promise<string | null> {
 	return typeof chosen === 'string' ? chosen : null;
 }
 
-export const vaultManager = {
-	async pickFolder(): Promise<void> {
-		if (!isTauri()) {
-			this.openSample();
+/** Asks the backend where the database is, and opens it when it is there. */
+async function find(command: string, args?: Record<string, unknown>): Promise<void> {
+	vaultState.status = 'opening';
+	vaultState.error = null;
+	try {
+		const { invoke } = await import('@tauri-apps/api/core');
+		const database = await invoke<Database>(command, args);
+		vaultState.found = database;
+		if (!database.open) {
+			vaultState.adapter = null;
+			vaultState.status = 'idle';
 			return;
 		}
+		await invoke('allow_vault', { path: database.path });
+		const adapter = new TauriVaultAdapter(database.path);
+		opened(adapter, false, await adapter.exists('.obsidian'));
+	} catch (error) {
+		failed(error);
+	}
+}
 
-		const chosen = await chooseFolder('Choose a workspace or Obsidian vault');
-		if (chosen) await this.openPath(chosen);
+export const vaultManager = {
+	/** Starts a new database in `~/lull`. A plain browser gets one in memory. */
+	async start(): Promise<void> {
+		if (isTauri()) await find('database_start');
+		else opened(createStarterWorkspace(), false, false);
 	},
 
-	async openPath(root: string): Promise<void> {
-		vaultState.status = 'opening';
-		vaultState.error = null;
-
-		try {
-			const { invoke } = await import('@tauri-apps/api/core');
-			await invoke('allow_vault', { path: root });
-
-			const adapter = new TauriVaultAdapter(root);
-			const [hasObsidian, hasLull] = await Promise.all([
-				adapter.exists('.obsidian'),
-				adapter.exists('.lull')
-			]);
-			if (!hasObsidian && !hasLull) throw new Error(NOT_A_WORKSPACE);
-
-			opened(adapter, false, hasObsidian);
-			if (browser) {
-				localStorage.setItem(LAST_VAULT_KEY, root);
-				rememberVault(root);
-			}
-		} catch (error) {
-			failed(error);
-		}
+	/** Makes a folder the user already has the database, such as an Obsidian vault. */
+	async useFolder(): Promise<void> {
+		if (!isTauri()) return;
+		const chosen = await chooseFolder('Choose a folder for your Lull database');
+		if (chosen) await find('database_use', { path: chosen });
 	},
 
 	openSample(): void {
 		const adapter = createSampleVault();
 		opened(adapter, true, adapter.hasDirectory('.obsidian'));
-	},
-
-	/** The folder that holds the workspaces, and the ones already in it. */
-	async workspaces(): Promise<Workspaces | null> {
-		if (!isTauri()) return null;
-		const { invoke } = await import('@tauri-apps/api/core');
-		return invoke<Workspaces>('workspaces');
-	},
-
-	/** Throws when the name can't be used, and leaves the open workspace open. */
-	async createWorkspace(name: string): Promise<void> {
-		if (!isTauri()) {
-			opened(createStarterWorkspace(name), false, false);
-			return;
-		}
-		const { invoke } = await import('@tauri-apps/api/core');
-		await this.openPath(await invoke<string>('create_workspace', { name }));
 	},
 
 	async openFolder(): Promise<void> {
@@ -117,17 +98,16 @@ export const vaultManager = {
 			return;
 		}
 
-		const last = localStorage.getItem(LAST_VAULT_KEY);
-		if (last) await this.openPath(last);
+		await find('database');
 	},
 
 	close(): void {
 		vaultState.adapter = null;
+		vaultState.found = null;
 		vaultState.status = 'idle';
 		vaultState.error = null;
 		vaultState.isSample = false;
 		vaultState.hasObsidian = false;
-		if (browser) localStorage.removeItem(LAST_VAULT_KEY);
 	},
 
 	async openInObsidian(path: string): Promise<void> {

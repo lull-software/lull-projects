@@ -1,14 +1,14 @@
 # Lull Projects notes format
 
-These are the markdown notes Lull Projects keeps in a Lull workspace. A workspace is a folder that holds whatever its people and agents need, such as markdown, JSON, CSV, or SQLite files. The [workspace spec](https://github.com/lull-software/lull-app/blob/main/docs/workspace-spec.md) says what a workspace is. This page lists the files, folders, and frontmatter fields that Lull Projects reads and writes in one. Any app that follows it can share those notes with Lull Projects.
+These are the markdown notes Lull Projects keeps in the Lull database. The database is one folder that holds whatever its people and agents need, such as markdown, JSON, or CSV files. The [database spec](https://github.com/lull-software/lull-app/blob/main/docs/database-spec.md) says what a Lull database is and how an app finds it. This page lists the files, folders, and frontmatter fields that Lull Projects reads and writes in it. Any app that follows it can share those notes with Lull Projects.
 
 Format version 0.
 
 Version 0 can still change before version 1. The source of truth is `src/lib/vault/` and `src/lib/models/` in this repository, and `crates/lull-habits-core/` in [lull-habits](https://github.com/lull-software/lull-habits) for daily notes and habits.
 
-## Workspace root
+## Database root
 
-A workspace is any folder. Two dot-folders at its root carry settings.
+A Lull database is a folder with `.lull/` at its root. Two dot-folders at its root carry settings.
 
 | Path                | Required | Owner     | Purpose                                                                |
 | ------------------- | -------- | --------- | ---------------------------------------------------------------------- |
@@ -30,15 +30,15 @@ A workspace is any folder. Two dot-folders at its root carry settings.
 }
 ```
 
-| Key                 | Type    | Default        | Meaning                                                                |
-| ------------------- | ------- | -------------- | ---------------------------------------------------------------------- |
-| `version`           | integer | `1`            | Format version. Readers ignore it in version 0.                        |
-| `folders.tasks`     | string  | `Tasks`        | Where new tasks go.                                                    |
-| `folders.projects`  | string  | `Projects`     | Where new projects go.                                                 |
-| `folders.goals`     | string  | `Notes/Goals`  | Where new goals go.                                                    |
-| `folders.buckets`   | string  | `Buckets`      | Where new buckets go.                                                  |
-| `folders.inbox`     | string  | `_Inbox Notes` | Where Obsidian puts new notes. Not a typed folder.                     |
-| `folders.companies` | string  | `Companies`    | Read for notes with no category. `create_workspace` does not write it. |
+| Key                 | Type    | Default        | Meaning                                                           |
+| ------------------- | ------- | -------------- | ----------------------------------------------------------------- |
+| `version`           | integer | `1`            | Format version. Readers ignore it in version 0.                   |
+| `folders.tasks`     | string  | `Tasks`        | Where new tasks go.                                               |
+| `folders.projects`  | string  | `Projects`     | Where new projects go.                                            |
+| `folders.goals`     | string  | `Notes/Goals`  | Where new goals go.                                               |
+| `folders.buckets`   | string  | `Buckets`      | Where new buckets go.                                             |
+| `folders.inbox`     | string  | `_Inbox Notes` | Where Obsidian puts new notes. Not a typed folder.                |
+| `folders.companies` | string  | `Companies`    | Read for notes with no category. A new database does not have it. |
 
 A missing key takes its default. A missing or malformed file means every default. A writer keeps every key it does not own, so two Lull apps can share the file.
 
@@ -55,9 +55,9 @@ Lull reads these files when they exist and never writes inside `.obsidian/`, `.g
 
 Lull Habits reads `.obsidian/daily-notes.json`. It writes `.obsidian/types.json` when `.obsidian/` exists. See [Daily notes and habits](#daily-notes-and-habits).
 
-### A new workspace
+### A new database
 
-`create_workspace` makes these folders when they are missing:
+**Start a new one** makes these folders when they are missing:
 
 - `Tasks`
 - `Projects`
@@ -74,11 +74,13 @@ It then writes each of these files only when no file exists at that path:
 - `Templates/Project Template.md`, as shown in [Project](#project).
 - `Buckets/Personal.md`, as shown in [Bucket](#bucket).
 
-A second call writes nothing that already exists. It never changes an existing note.
+A second run writes nothing that already exists. It never changes an existing note.
+
+**Use a folder I already have** writes only `.lull/config.json`, as `{"version": 1}`, and only when the folder has none.
 
 ### Paths
 
-Every path inside a workspace is relative to the workspace root and uses `/` between folders. A path never starts with `/` or a drive letter, and no segment is `..`.
+Every path inside the database is relative to its root and uses `/` between folders. A path never starts with `/` or a drive letter, and no segment is `..`.
 
 A note whose file name contains `template`, in any case, is a template. Lull does not list templates as tasks, projects, goals, or buckets.
 

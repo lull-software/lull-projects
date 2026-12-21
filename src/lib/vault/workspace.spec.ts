@@ -13,8 +13,12 @@ import { createStarterWorkspace } from './workspace';
 const tauri = vi.hoisted(() => ({
 	on: false,
 	disk: new Set<string>(),
+	database: '/home/me/lull',
+	picked: null as string | null,
 	calls: [] as { command: string; args: unknown }[]
 }));
+
+vi.mock('$app/environment', () => ({ browser: true }));
 
 vi.mock('$lib/vault/adapter.tauri', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/vault/adapter.tauri')>()),
@@ -26,16 +30,28 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 }));
 
 vi.mock('@tauri-apps/api/core', () => ({
-	invoke: async (command: string, args?: { path?: string; name?: string }) => {
+	invoke: async (command: string, args?: { path?: string }) => {
 		tauri.calls.push({ command, args });
-		if (command === 'create_workspace') {
-			if (args!.name === '..') throw "A name can't start or end with a dot";
-			const path = `/home/me/lull/${args!.name}`;
-			tauri.disk.add(`${path}/.lull`);
-			return path;
+		if (command === 'database_use') {
+			if (args!.path === '/') throw 'Choose a folder inside your home folder';
+			tauri.database = args!.path!;
+			tauri.disk.add(`${tauri.database}/.lull`);
+		}
+		if (command === 'database_start') {
+			tauri.database = '/home/me/lull';
+			tauri.disk.add('/home/me/lull/.lull');
+		}
+		if (command.startsWith('database')) {
+			return {
+				path: tauri.database,
+				open: tauri.disk.has(`${tauri.database}/.lull`),
+				fresh: '/home/me/lull'
+			};
 		}
 	}
 }));
+
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: async () => tauri.picked }));
 
 const TODAY = new Date(2026, 11, 6);
 const PERSONAL = { kind: 'bucket', name: 'Personal' } as const;
@@ -161,16 +177,18 @@ describe('a standalone workspace, without Obsidian', () => {
 	});
 });
 
-describe('vaultManager workspaces', () => {
+describe('vaultManager', () => {
 	beforeEach(() => {
 		tauri.on = false;
 		tauri.disk.clear();
+		tauri.database = '/home/me/lull';
+		tauri.picked = null;
 		tauri.calls = [];
 		vaultManager.close();
 	});
 
-	it('creates an in-memory workspace in a plain browser and the audit runs on it', async () => {
-		await vaultManager.createWorkspace('Business');
+	it('starts a database in memory in a plain browser and the audit runs on it', async () => {
+		await vaultManager.start();
 
 		expect(vaultState).toMatchObject({
 			status: 'ready',
@@ -178,7 +196,6 @@ describe('vaultManager workspaces', () => {
 			hasObsidian: false,
 			error: null
 		});
-		expect(vaultState.adapter?.name).toBe('Business');
 		expect(await vaultState.adapter?.exists('.lull/config.json')).toBe(true);
 
 		await auditManager.run();
@@ -186,69 +203,103 @@ describe('vaultManager workspaces', () => {
 		expect(tauri.calls).toEqual([]);
 	});
 
-	it('marks the sample workspace as an Obsidian vault', () => {
+	it('marks the sample as an Obsidian vault', () => {
 		vaultManager.openSample();
 		expect(vaultState).toMatchObject({ status: 'ready', isSample: true, hasObsidian: true });
 	});
 
-	it('opens a folder that has only .lull', async () => {
+	it('opens the database this computer points at', async () => {
+		tauri.on = true;
+		tauri.database = '/home/me/Notes';
 		tauri.disk.add('/home/me/Notes/.lull');
-		await vaultManager.openPath('/home/me/Notes');
+		await vaultManager.restore();
 
 		expect(vaultState).toMatchObject({ status: 'ready', hasObsidian: false, error: null });
 		expect(vaultState.adapter?.root).toBe('/home/me/Notes');
-		expect(tauri.calls).toContainEqual({
-			command: 'allow_vault',
-			args: { path: '/home/me/Notes' }
-		});
+		expect(tauri.calls).toEqual([
+			{ command: 'database', args: undefined },
+			{ command: 'allow_vault', args: { path: '/home/me/Notes' } }
+		]);
 	});
 
-	it('opens an Obsidian vault and says it has Obsidian', async () => {
-		tauri.disk.add('/home/me/Vault/.obsidian');
-		await vaultManager.openPath('/home/me/Vault');
+	it('says an Obsidian vault has Obsidian', async () => {
+		tauri.on = true;
+		tauri.database = '/home/me/Vault';
+		tauri.disk.add('/home/me/Vault/.lull').add('/home/me/Vault/.obsidian');
+		await vaultManager.restore();
 		expect(vaultState).toMatchObject({ status: 'ready', hasObsidian: true });
 	});
 
-	it('refuses a folder with neither, in plain words', async () => {
-		await vaultManager.openPath('/home/me/Downloads');
+	it('shows the setup step and opens nothing when the folder is no database yet', async () => {
+		tauri.on = true;
+		tauri.database = '/home/me/Notes';
+		await vaultManager.restore();
 
-		expect(vaultState.status).toBe('error');
-		expect(vaultState.adapter).toBeNull();
-		expect(vaultState.error).toBe(
-			'This folder is not a Lull workspace or an Obsidian vault yet. Create a workspace or choose an Obsidian vault.'
-		);
+		expect(vaultState).toMatchObject({ status: 'idle', adapter: null, error: null });
+		expect(vaultState.found).toEqual({
+			path: '/home/me/Notes',
+			open: false,
+			fresh: '/home/me/lull'
+		});
+		expect(tauri.calls).toEqual([{ command: 'database', args: undefined }]);
 	});
 
-	it('creates the workspace by name on desktop, then opens it', async () => {
+	it('starts a new database on desktop, then opens it', async () => {
 		tauri.on = true;
-		await vaultManager.createWorkspace('Business');
+		await vaultManager.start();
 
 		expect(tauri.calls).toEqual([
-			{ command: 'create_workspace', args: { name: 'Business' } },
-			{ command: 'allow_vault', args: { path: '/home/me/lull/Business' } }
+			{ command: 'database_start', args: undefined },
+			{ command: 'allow_vault', args: { path: '/home/me/lull' } }
 		]);
 		expect(vaultState).toMatchObject({ status: 'ready', isSample: false, hasObsidian: false });
-		expect(vaultState.adapter?.root).toBe('/home/me/lull/Business');
+		expect(vaultState.adapter?.root).toBe('/home/me/lull');
 	});
 
-	it('keeps the open workspace when a new name cannot be used', async () => {
+	it('makes a chosen folder the database, then opens it', async () => {
 		tauri.on = true;
-		await vaultManager.createWorkspace('Personal');
-		await expect(vaultManager.createWorkspace('..')).rejects.toContain('dot');
+		tauri.picked = '/home/me/Vault';
+		tauri.disk.add('/home/me/Vault/.obsidian');
+		await vaultManager.useFolder();
 
-		expect(vaultState.status).toBe('ready');
-		expect(vaultState.adapter?.root).toBe('/home/me/lull/Personal');
+		expect(tauri.calls).toEqual([
+			{ command: 'database_use', args: { path: '/home/me/Vault' } },
+			{ command: 'allow_vault', args: { path: '/home/me/Vault' } }
+		]);
+		expect(vaultState).toMatchObject({ status: 'ready', hasObsidian: true });
+		expect(vaultState.adapter?.root).toBe('/home/me/Vault');
 	});
 
-	it('opens the workspace folder in the file manager on desktop', async () => {
+	it('changes nothing when no folder is chosen', async () => {
 		tauri.on = true;
-		tauri.disk.add('/home/me/Notes/.lull');
-		await vaultManager.openPath('/home/me/Notes');
+		await vaultManager.start();
+		tauri.calls = [];
+		await vaultManager.useFolder();
+
+		expect(tauri.calls).toEqual([]);
+		expect(vaultState.adapter?.root).toBe('/home/me/lull');
+	});
+
+	it('says why a folder cannot be used', async () => {
+		tauri.on = true;
+		tauri.picked = '/';
+		await vaultManager.useFolder();
+
+		expect(vaultState).toMatchObject({
+			status: 'error',
+			adapter: null,
+			error: 'Choose a folder inside your home folder'
+		});
+	});
+
+	it('opens the database folder in the file manager on desktop', async () => {
+		tauri.on = true;
+		await vaultManager.start();
 		await vaultManager.openFolder();
 
 		expect(tauri.calls.at(-1)).toEqual({
 			command: 'open_workspace_folder',
-			args: { path: '/home/me/Notes' }
+			args: { path: '/home/me/lull' }
 		});
 	});
 });

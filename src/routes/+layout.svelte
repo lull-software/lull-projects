@@ -9,7 +9,7 @@
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import TaskCreateModal from '$lib/components/TaskCreateModal.svelte';
 	import VaultHealthSheet from '$lib/components/VaultHealthSheet.svelte';
-	import VaultPicker from '$lib/components/VaultPicker.svelte';
+	import DatabaseSetup from '$lib/components/DatabaseSetup.svelte';
 	import WindowClose from '$lib/components/WindowClose.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
 	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
@@ -23,7 +23,7 @@
 
 	if (!new URLSearchParams(location.search).has('picker')) void vaultManager.restore();
 
-	const showPicker = $derived(uiState.pickerOpen || vaultState.status !== 'ready');
+	const showSetup = $derived(vaultState.status !== 'ready');
 
 	$effect(() => {
 		const adapter = vaultState.adapter;
@@ -34,8 +34,6 @@
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
 		untrack(() => {
-			uiState.pickerOpen = false;
-			uiState.naming = false;
 			void loadVaultData();
 		});
 
@@ -64,12 +62,7 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		if (event.defaultPrevented) return;
-		if (showPicker) {
-			if (event.key !== 'Escape') return;
-			if (uiState.naming) uiState.naming = false;
-			else if (vaultState.status === 'ready') uiState.pickerOpen = false;
-			return;
-		}
+		if (showSetup) return;
 		const target = event.target as HTMLElement | null;
 		if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button, a')) return;
 
@@ -91,8 +84,8 @@
 
 <svelte:window {onkeydown} />
 
-{#if showPicker}
-	<VaultPicker />
+{#if showSetup}
+	<DatabaseSetup />
 {:else}
 	<div class="flex h-screen flex-col overflow-hidden bg-[#0A0A0B]">
 		{#if isTauri()}

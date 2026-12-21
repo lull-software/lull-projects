@@ -94,8 +94,8 @@
 					{uiState.activeBucket ? `No goals in ${uiState.activeBucket}` : 'No goals yet'}
 				</h2>
 				<p class="max-w-[440px] text-[16px]">
-					A goal is a note in your workspace with categories set to Goals. Create one here, and Lull
-					saves it as a note in your Goals folder.
+					A goal is a note in your Lull database with categories set to Goals. Create one here, and
+					Lull saves it as a note in your Goals folder.
 				</p>
 				<div class="pt-3">
 					<button class="lull-btn-primary" onclick={() => (creating = true)}>New goal</button>

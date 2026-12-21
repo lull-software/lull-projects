@@ -324,6 +324,6 @@ created: 2026-07-01
 
 			'Templates/Bases/Tasks.base': 'filters:\n  and:\n    - categories.contains(link("Tasks"))\n'
 		},
-		'Sample Workspace'
+		'Sample'
 	);
 }
