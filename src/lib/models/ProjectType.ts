@@ -13,7 +13,7 @@ export type Phase = 'idea' | 'active' | 'done';
 export interface ProjectType {
 	/** The `type:` value written into project notes made from this template. */
 	name: string;
-	/** Vault-relative path of the template note this type is defined by. */
+	/** Database-relative path of the template note this type is defined by. */
 	template: string;
 	/** The ordered pipeline. Never empty — a type with no `statuses:` falls back to the default. */
 	statuses: string[];
@@ -24,7 +24,7 @@ export interface ProjectType {
 }
 
 /**
- * The pipeline the vault has actually used up to now: `Projects.base` filters on "In Progress" and
+ * The pipeline the database has actually used up to now: `Projects.base` filters on "In Progress" and
  * "Idea", and those three are the only status values across its 102 project notes.
  */
 export const DEFAULT_STATUSES = ['Idea', 'In Progress', 'On Hold', 'Done'] as const;

@@ -8,8 +8,8 @@ import { indexManager } from '$lib/managers/IndexManager.svelte';
 import { projectManager } from '$lib/managers/ProjectManager.svelte';
 import { projectTypeManager } from '$lib/managers/ProjectTypeManager.svelte';
 import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
-import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-import { isTauri } from '$lib/vault/adapter.tauri';
+import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
+import { isTauri } from '$lib/database/adapter.tauri';
 import type { Parent } from '$lib/models/Parent';
 import {
 	TASK_PRIORITIES,
@@ -33,7 +33,7 @@ import {
 	uiState
 } from './ui.svelte';
 
-export async function loadVaultData(): Promise<void> {
+export async function loadDatabaseData(): Promise<void> {
 	indexManager.reset();
 	taskManager.reset();
 	projectManager.reset();
@@ -52,7 +52,7 @@ export async function loadVaultData(): Promise<void> {
 	]);
 }
 
-export async function refreshVaultData(): Promise<void> {
+export async function refreshDatabaseData(): Promise<void> {
 	await Promise.all([
 		taskManager.refreshQuietly(),
 		projectManager.refreshQuietly(),
@@ -87,7 +87,7 @@ export const setTargetParent = (parent: Parent | null) =>
 
 export function openTargetInObsidian(): void {
 	const path = uiState.peekTaskPath ?? uiState.focusedPath;
-	if (path) void vaultManager.openInObsidian(path);
+	if (path) void databaseManager.openInObsidian(path);
 }
 
 export interface NavPage {
@@ -149,7 +149,7 @@ function taskCommands(): Command[] {
 			run: () => openPalette('bucket')
 		}
 	];
-	if (vaultState.hasObsidian) {
+	if (databaseState.hasObsidian) {
 		commands.push({
 			id: 'obsidian',
 			group,
@@ -213,9 +213,9 @@ export function paletteCommands(): Command[] {
 			keys: page.keys,
 			run: () => goto(resolve(page.path))
 		})),
-		{ id: 'workspace:health', group, label: 'Note health', run: () => (uiState.healthOpen = true) },
+		{ id: 'database:health', group, label: 'Note health', run: () => (uiState.healthOpen = true) },
 		{
-			id: 'workspace:settings',
+			id: 'database:settings',
 			group,
 			label: 'Settings',
 			run: () => (uiState.settingsOpen = true)
@@ -223,14 +223,14 @@ export function paletteCommands(): Command[] {
 		...(isTauri()
 			? [
 					{
-						id: 'workspace:use',
+						id: 'database:use',
 						group,
 						label: 'Use another folder',
-						run: () => vaultManager.useFolder()
+						run: () => databaseManager.useFolder()
 					}
 				]
 			: []),
-		{ id: 'workspace:reload', group, label: 'Reload', run: refreshVaultData }
+		{ id: 'database:reload', group, label: 'Reload', run: refreshDatabaseData }
 	];
 }
 

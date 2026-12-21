@@ -4,12 +4,12 @@
  */
 
 import { SvelteSet } from 'svelte/reactivity';
-import type { CreateProjectOptions } from '$lib/services/vault/ProjectService';
-import { ProjectService } from '$lib/services/vault/ProjectService';
+import type { CreateProjectOptions } from '$lib/services/database/ProjectService';
+import { ProjectService } from '$lib/services/database/ProjectService';
 import type { Parent } from '$lib/models/Parent';
 import type { Project } from '$lib/models/Project';
 import { indexManager } from './IndexManager.svelte';
-import { vaultState } from './VaultManager.svelte';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const projectState = $state({
 	projects: [] as Project[],
@@ -21,8 +21,8 @@ export const projectState = $state({
 let service: ProjectService | null = null;
 
 async function requireService(): Promise<ProjectService> {
-	if (!vaultState.adapter) throw new Error('No Lull database is open.');
-	service ??= await ProjectService.open(vaultState.adapter);
+	if (!databaseState.adapter) throw new Error('No Lull database is open.');
+	service ??= await ProjectService.open(databaseState.adapter);
 	return service;
 }
 

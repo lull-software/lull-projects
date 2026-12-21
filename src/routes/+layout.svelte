@@ -8,39 +8,39 @@
 	import SettingsModal from '$lib/components/SettingsModal.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import TaskCreateModal from '$lib/components/TaskCreateModal.svelte';
-	import VaultHealthSheet from '$lib/components/VaultHealthSheet.svelte';
+	import DatabaseHealthSheet from '$lib/components/DatabaseHealthSheet.svelte';
 	import DatabaseSetup from '$lib/components/DatabaseSetup.svelte';
 	import WindowClose from '$lib/components/WindowClose.svelte';
 	import { taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
-	import { loadVaultData, refreshVaultData, runKeyAction } from '$lib/stores/commands.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
+	import { loadDatabaseData, refreshDatabaseData, runKeyAction } from '$lib/stores/commands.svelte';
 	import { IDLE, isTypingTarget, resolveKey, type KeyState } from '$lib/stores/keyboard';
 	import { openPalette, overlayOpen, uiState } from '$lib/stores/ui.svelte';
 	import { cn } from '$lib/utils';
-	import { isTauri } from '$lib/vault/adapter.tauri';
+	import { isTauri } from '$lib/database/adapter.tauri';
 
 	let { children } = $props();
 
-	if (!new URLSearchParams(location.search).has('picker')) void vaultManager.restore();
+	if (!new URLSearchParams(location.search).has('picker')) void databaseManager.restore();
 
-	const showSetup = $derived(vaultState.status !== 'ready');
+	const showSetup = $derived(databaseState.status !== 'ready');
 
 	$effect(() => {
-		const adapter = vaultState.adapter;
-		if (!adapter || vaultState.status !== 'ready') return;
+		const adapter = databaseState.adapter;
+		if (!adapter || databaseState.status !== 'ready') return;
 
 		let disposed = false;
 		let unwatch: (() => void) | null = null;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
 		untrack(() => {
-			void loadVaultData();
+			void loadDatabaseData();
 		});
 
 		adapter
 			.watch(() => {
 				clearTimeout(timer);
-				timer = setTimeout(() => void refreshVaultData(), 400);
+				timer = setTimeout(() => void refreshDatabaseData(), 400);
 			})
 			.then((stop) => (disposed ? stop() : (unwatch = stop)))
 			.catch(() => {});
@@ -154,7 +154,7 @@
 
 	<CommandPalette />
 	<TaskCreateModal />
-	<VaultHealthSheet />
+	<DatabaseHealthSheet />
 	<SettingsModal open={uiState.settingsOpen} onClose={() => (uiState.settingsOpen = false)} />
 
 	{#if taskState.error}

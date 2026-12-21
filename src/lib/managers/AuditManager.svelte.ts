@@ -2,13 +2,13 @@
  * The overview's state.
  *
  * Unlike every other manager, this one has no mutations — there is nothing to mutate. The audit
- * reads the vault and reports; what to do about any of it is the user's call, made in Obsidian.
+ * reads the database and reports; what to do about any of it is the user's call, made in Obsidian.
  */
 
-import { auditVault, countByKind, type Finding } from '$lib/vault/audit';
-import { indexVault } from '$lib/vault/notes';
-import { readLullConfig, type LullProjectsConfig } from '$lib/vault/settings';
-import { vaultState } from './VaultManager.svelte';
+import { auditDatabase, countByKind, type Finding } from '$lib/database/audit';
+import { indexDatabase } from '$lib/database/notes';
+import { readLullConfig, type LullProjectsConfig } from '$lib/database/settings';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const auditState = $state({
 	findings: [] as Finding[],
@@ -43,15 +43,15 @@ export const auditManager = {
 	},
 
 	async run(): Promise<void> {
-		if (!vaultState.adapter) return;
+		if (!databaseState.adapter) return;
 
 		auditState.isLoading = true;
 		auditState.error = null;
 		try {
-			const config = await readLullConfig(vaultState.adapter);
-			const index = await indexVault(vaultState.adapter);
+			const config = await readLullConfig(databaseState.adapter);
+			const index = await indexDatabase(databaseState.adapter);
 
-			auditState.findings = auditVault(index, {
+			auditState.findings = auditDatabase(index, {
 				typedFolders: typedFolders(config),
 				bucketsFolder: config.folders.buckets
 			});

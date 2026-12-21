@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import { scheduleTask } from '$lib/stores/commands.svelte';
 	import { datePresets, longDateYMD, relativeDay, tomorrowYMD } from '$lib/stores/dates';
 	import { todayYMD } from '$lib/stores/taskFilters';
 	import { statusLabel, uiState } from '$lib/stores/ui.svelte';
-	import { isTauri } from '$lib/vault/adapter.tauri';
+	import { isTauri } from '$lib/database/adapter.tauri';
 	import { cn } from '$lib/utils';
 	import Menu, { type MenuOption } from './Menu.svelte';
 	import ParentMenu from './ParentMenu.svelte';
@@ -88,15 +88,15 @@
 			>
 				Close<span class="text-[#7E8189]">Esc</span>
 			</button>
-			{#if vaultState.hasObsidian || isTauri()}
+			{#if databaseState.hasObsidian || isTauri()}
 				<button
 					class="flex min-h-11 items-center gap-2 px-3 text-[13.5px] text-[#9A9DA4] hover:text-[#E6E7EA]"
 					onclick={() =>
-						vaultState.hasObsidian
-							? vaultManager.openInObsidian(task.path)
-							: vaultManager.openFolder()}
+						databaseState.hasObsidian
+							? databaseManager.openInObsidian(task.path)
+							: databaseManager.openFolder()}
 				>
-					{vaultState.hasObsidian ? 'Open in Obsidian' : 'Open folder'}
+					{databaseState.hasObsidian ? 'Open in Obsidian' : 'Open folder'}
 					<svg
 						width="16"
 						height="16"
@@ -255,7 +255,7 @@
 				<p class="whitespace-pre-wrap text-[#C2C5CB]">{task.notes}</p>
 			{:else}
 				<p class="text-[#7E8189]">
-					No notes yet. Write them in {vaultState.hasObsidian ? 'Obsidian' : 'the note'}.
+					No notes yet. Write them in {databaseState.hasObsidian ? 'Obsidian' : 'the note'}.
 				</p>
 			{/if}
 		</section>

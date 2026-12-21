@@ -240,7 +240,7 @@ describe('projectProgress', () => {
 });
 
 describe('projectDetailHref', () => {
-	it('carries the vault path in the query string, encoded', () => {
+	it('carries the database path in the query string, encoded', () => {
 		expect(projectDetailHref('Projects/Podcast/!Podcast.md')).toBe(
 			'/projects/detail?path=Projects%2FPodcast%2F!Podcast.md'
 		);

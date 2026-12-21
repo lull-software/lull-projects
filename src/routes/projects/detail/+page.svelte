@@ -8,7 +8,7 @@
 	import { projectManager, projectState } from '$lib/managers/ProjectManager.svelte';
 	import { projectTypeState } from '$lib/managers/ProjectTypeManager.svelte';
 	import { taskManager, taskState } from '$lib/managers/TaskManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import { typeFor } from '$lib/models/ProjectType';
 	import {
 		bucketOptions,
@@ -93,10 +93,10 @@
 					</h1>
 				</nav>
 			{/snippet}
-			{#if vaultState.hasObsidian}
+			{#if databaseState.hasObsidian}
 				<button
 					class="lull-btn-ghost h-11 shrink-0 px-3.5"
-					onclick={() => vaultManager.openInObsidian(project.path)}
+					onclick={() => databaseManager.openInObsidian(project.path)}
 				>
 					Open in Obsidian
 				</button>

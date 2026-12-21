@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { projectTypeState } from '$lib/managers/ProjectTypeManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import { NAV_PAGES } from '$lib/stores/commands.svelte';
-	import { LULL_CONFIG_PATH, readLullConfig, type LullProjectsConfig } from '$lib/vault/settings';
+	import {
+		LULL_CONFIG_PATH,
+		readLullConfig,
+		type LullProjectsConfig
+	} from '$lib/database/settings';
 	import { cn } from '$lib/utils';
 
 	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
@@ -11,7 +15,7 @@
 	let configured = $state(false);
 
 	$effect(() => {
-		const adapter = vaultState.adapter;
+		const adapter = databaseState.adapter;
 		if (!open || !adapter) return;
 		let stale = false;
 		void Promise.all([readLullConfig(adapter), adapter.exists(LULL_CONFIG_PATH)]).then(
@@ -56,10 +60,10 @@
 		}))
 	];
 
-	const workspaceKind = $derived(
-		vaultState.isSample
+	const databaseKind = $derived(
+		databaseState.isSample
 			? 'A sample held in browser memory. Nothing is written to disk.'
-			: vaultState.hasObsidian
+			: databaseState.hasObsidian
 				? 'Obsidian vault. Lull reads some Obsidian settings and writes none of them.'
 				: 'A plain folder. Open it in Obsidian later and both apps share the same notes.'
 	);
@@ -90,18 +94,20 @@
 			<div
 				class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-7 pb-7 max-md:px-5.5 max-md:pb-5.5"
 			>
-				<section class="flex flex-col gap-2.5" aria-labelledby="settings-workspace">
-					<h3 id="settings-workspace" class={heading}>Lull database</h3>
+				<section class="flex flex-col gap-2.5" aria-labelledby="settings-database">
+					<h3 id="settings-database" class={heading}>Lull database</h3>
 					<div class={cn(card, 'flex flex-col gap-1 px-5 py-4')}>
 						<p class="text-[#E6E7EA]">
-							{vaultState.isSample ? 'Sample' : (vaultState.adapter?.name ?? 'No Lull database')}
+							{databaseState.isSample
+								? 'Sample'
+								: (databaseState.adapter?.name ?? 'No Lull database')}
 						</p>
-						{#if !vaultState.isSample && vaultState.adapter}
-							<p class="truncate text-[13px] text-[#7E8189]" title={vaultState.adapter.root}>
-								{vaultState.adapter.root}
+						{#if !databaseState.isSample && databaseState.adapter}
+							<p class="truncate text-[13px] text-[#7E8189]" title={databaseState.adapter.root}>
+								{databaseState.adapter.root}
 							</p>
 						{/if}
-						<p class="text-[13.5px] text-[#9A9DA4]">{workspaceKind}</p>
+						<p class="text-[13.5px] text-[#9A9DA4]">{databaseKind}</p>
 					</div>
 				</section>
 
@@ -135,10 +141,10 @@
 							<li class={cn(card, 'flex flex-col gap-2 px-5 py-4')}>
 								<div class="flex items-center gap-2">
 									<p class="flex-1 text-[#E6E7EA]">{type.name || 'Default'}</p>
-									{#if type.template && vaultState.hasObsidian}
+									{#if type.template && databaseState.hasObsidian}
 										<button
 											class="lull-btn-ghost -my-2 -mr-2.5 h-11 px-2.5 text-[13.5px]"
-											onclick={() => vaultManager.openInObsidian(type.template)}
+											onclick={() => databaseManager.openInObsidian(type.template)}
 										>
 											Open template
 										</button>

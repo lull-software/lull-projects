@@ -6,12 +6,12 @@
  */
 
 import { SvelteSet } from 'svelte/reactivity';
-import type { CreateTaskOptions } from '$lib/services/vault/TaskService';
-import { TaskService } from '$lib/services/vault/TaskService';
+import type { CreateTaskOptions } from '$lib/services/database/TaskService';
+import { TaskService } from '$lib/services/database/TaskService';
 import type { Parent } from '$lib/models/Parent';
 import type { Task, TaskPriority, TaskStatus } from '$lib/models/Task';
 import { indexManager } from './IndexManager.svelte';
-import { vaultState } from './VaultManager.svelte';
+import { databaseState } from './DatabaseManager.svelte';
 
 export const taskState = $state({
 	tasks: [] as Task[],
@@ -24,8 +24,8 @@ export const taskState = $state({
 let service: TaskService | null = null;
 
 async function requireService(): Promise<TaskService> {
-	if (!vaultState.adapter) throw new Error('No Lull database is open.');
-	service ??= await TaskService.open(vaultState.adapter);
+	if (!databaseState.adapter) throw new Error('No Lull database is open.');
+	service ??= await TaskService.open(databaseState.adapter);
 	return service;
 }
 
@@ -52,7 +52,7 @@ async function mutate(path: string, run: (service: TaskService) => Promise<Task>
 }
 
 export const taskManager = {
-	/** Drop the cached service, e.g. after the vault changes. */
+	/** Drop the cached service, e.g. after the database changes. */
 	reset(): void {
 		service = null;
 		taskState.tasks = [];

@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
 
-use crate::workspace::{scaffold, CONFIG_PATH};
+use crate::folder::{scaffold, CONFIG_PATH};
 
 const MARK: &str = "{\n\t\"version\": 1\n}\n";
 

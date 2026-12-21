@@ -4,8 +4,8 @@ import {
 	setFrontmatterValues,
 	type FrontmatterValue,
 	type ParsedNote
-} from '$lib/vault/frontmatter';
-import { asWikilink, formatWikilink, sameTarget } from '$lib/vault/wikilink';
+} from '$lib/database/frontmatter';
+import { asWikilink, formatWikilink, sameTarget } from '$lib/database/wikilink';
 
 export type ParentKind = 'bucket' | 'project';
 

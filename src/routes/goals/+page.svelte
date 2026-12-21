@@ -5,7 +5,7 @@
 	import TopBar from '$lib/components/TopBar.svelte';
 	import { bucketState } from '$lib/managers/BucketManager.svelte';
 	import { goalManager, goalState } from '$lib/managers/GoalManager.svelte';
-	import { vaultManager, vaultState } from '$lib/managers/VaultManager.svelte';
+	import { databaseManager, databaseState } from '$lib/managers/DatabaseManager.svelte';
 	import type { Goal } from '$lib/models/Goal';
 	import { defaultType, statusesFor } from '$lib/models/ProjectType';
 	import {
@@ -143,13 +143,13 @@
 							>
 								{goal.name}
 							</span>
-							{#if vaultState.hasObsidian}
+							{#if databaseState.hasObsidian}
 								<button
 									class={cn(
 										rowButton,
 										'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 max-md:hidden'
 									)}
-									onclick={() => vaultManager.openInObsidian(goal.path)}
+									onclick={() => databaseManager.openInObsidian(goal.path)}
 								>
 									Open in Obsidian
 								</button>
